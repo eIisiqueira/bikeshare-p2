@@ -4,7 +4,6 @@ out/
 
 # arquivo de persistencia gerado em tempo de execucao
 *.ser
-bikeshare_data.*
 
 # IDE
 .idea/
