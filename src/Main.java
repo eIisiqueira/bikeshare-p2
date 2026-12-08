@@ -1,18 +1,50 @@
 import easyaccept.EasyAccept;
 
-/** Roda todos os testes de aceitação, inclusive as variações de persistência ({@code usX_1}). */
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.Comparator;
+import java.util.List;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+import java.util.stream.Stream;
+
+/**
+ * Roda os testes de aceitação da pasta {@code tests}, em ordem: us1, us1_1, us2, ...
+ * <p>
+ * A lista não é escrita à mão: os arquivos são descobertos na pasta. Por padrão rodam só
+ * as US já entregues ({@link #ULTIMA_US_PADRAO}); outra US final pode ser passada como
+ * argumento (ex.: {@code java ... Main 16} roda todas).
+ */
 public class Main {
     private static final String FACADE = "br.ufal.ic.p2.bikeshare.Facade";
-    private static final String[] TESTES = {
-        "us1", "us1_1", "us2", "us3", "us3_1", "us4", "us4_1", "us5", "us5_1",
-        "us6", "us6_1", "us7", "us8", "us8_1", "us9", "us9_1",
-        "us10", "us10_1", "us11", "us11_1", "us12", "us12_1", "us13", "us13_1",
-        "us14", "us14_1", "us15", "us15_1", "us16", "us16_1"
-    };
+    private static final Path PASTA_TESTES = Path.of("tests");
+    /** Última US do milestone atual (milestone 1: US1 a US9). */
+    private static final int ULTIMA_US_PADRAO = 9;
+    /** Nome dos scripts: {@code usN.txt} ou, para os testes de persistência, {@code usN_1.txt}. */
+    private static final Pattern NOME_TESTE = Pattern.compile("us(\\d+)(_\\d+)?\\.txt");
+    private static final int NAO_E_TESTE = -1;
 
-    public static void main(String[] args) {
-        for (String teste : TESTES) {
-            EasyAccept.main(new String[]{FACADE, "tests/" + teste + ".txt"});
+    public static void main(String[] args) throws IOException {
+        int ultimaUs = args.length > 0 ? Integer.parseInt(args[0]) : ULTIMA_US_PADRAO;
+        for (Path teste : listarTestes(ultimaUs)) {
+            EasyAccept.main(new String[]{FACADE, teste.toString()});
         }
+    }
+
+    /** Scripts de teste da US1 até {@code ultimaUs}, ordenados pelo número da US. */
+    private static List<Path> listarTestes(int ultimaUs) throws IOException {
+        try (Stream<Path> arquivos = Files.list(PASTA_TESTES)) {
+            return arquivos
+                    .filter(arquivo -> numeroDaUs(arquivo) != NAO_E_TESTE && numeroDaUs(arquivo) <= ultimaUs)
+                    .sorted(Comparator.comparingInt(Main::numeroDaUs).thenComparing(Path::toString))
+                    .toList();
+        }
+    }
+
+    /** Número da US no nome do arquivo, ou {@link #NAO_E_TESTE} se não for um script de teste. */
+    private static int numeroDaUs(Path arquivo) {
+        Matcher nome = NOME_TESTE.matcher(arquivo.getFileName().toString());
+        return nome.matches() ? Integer.parseInt(nome.group(1)) : NAO_E_TESTE;
     }
 }

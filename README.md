@@ -57,8 +57,11 @@ Requisitos: Java 17 ou superior. Todos os comandos são executados na **raiz do 
 # compilar
 javac -encoding UTF-8 -cp lib/easyaccept.jar -d out $(find src -name "*.java")
 
-# rodar todos os testes de aceitação (us1 a us16, inclusive os de persistência usX_1)
+# rodar os testes das US já entregues (hoje US1 a US9, inclusive os de persistência usX_1)
 java -cp out:lib/easyaccept.jar Main          # no Windows, use ; no lugar de :
+
+# rodar até outra US (ex.: todas, da US1 à US16)
+java -cp out:lib/easyaccept.jar Main 16
 
 # rodar um teste específico
 java -cp out:lib/easyaccept.jar easyaccept.EasyAccept br.ufal.ic.p2.bikeshare.Facade tests/us1.txt
