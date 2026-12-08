@@ -42,7 +42,7 @@ public final class Validador {
     public static <E extends BikeshareException> int inteiro(String valor, Supplier<E> seInvalido) throws E {
         try {
             return Integer.parseInt(valor.trim());
-        } catch (NumberFormatException e) {
+        } catch (NumberFormatException erro) {
             throw seInvalido.get();
         }
     }
@@ -51,7 +51,7 @@ public final class Validador {
     public static <E extends BikeshareException> BigDecimal decimal(String valor, Supplier<E> seInvalido) throws E {
         try {
             return new BigDecimal(valor.trim().replace(',', '.'));
-        } catch (NumberFormatException e) {
+        } catch (NumberFormatException erro) {
             throw seInvalido.get();
         }
     }

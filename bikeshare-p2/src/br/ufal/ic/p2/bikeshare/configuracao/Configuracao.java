@@ -1,5 +1,6 @@
 package br.ufal.ic.p2.bikeshare.configuracao;
 
+import br.ufal.ic.p2.bikeshare.conversao.Validador;
 import br.ufal.ic.p2.bikeshare.excecao.sistema.ConfiguracaoInvalidaException;
 
 import java.io.IOException;
@@ -52,44 +53,50 @@ public class Configuracao {
         try (Reader leitor = Files.newBufferedReader(arquivo, StandardCharsets.UTF_8)) {
             propriedades.load(leitor);
             return propriedades;
-        } catch (IOException e) {
-            throw new ConfiguracaoInvalidaException(e);
+        } catch (IOException erro) {
+            throw new ConfiguracaoInvalidaException(erro);
         }
     }
 
-    private void aplicar(Properties p) throws ConfiguracaoInvalidaException {
-        try {
-            tarifaMinutoAvulso = decimal(p, "tarifaMinutoAvulso", tarifaMinutoAvulso);
-            franquiaAssinante = (int) inteiro(p, "franquiaAssinante", franquiaAssinante);
-            excedenteAssinante = decimal(p, "excedenteAssinante", excedenteAssinante);
-            mensalidadePadraoAssinante = decimal(p, "mensalidadePadraoAssinante", mensalidadePadraoAssinante);
-            adicionalMinutoEletrica = decimal(p, "adicionalMinutoEletrica", adicionalMinutoEletrica);
-            bateriaMinima = (int) inteiro(p, "bateriaMinima", bateriaMinima);
-            carenciaMinutos = inteiro(p, "carenciaMinutos", carenciaMinutos);
-            tempoMaximoMinutos = inteiro(p, "tempoMaximoMinutos", tempoMaximoMinutos);
-            penalidadeAtraso = decimal(p, "penalidadeAtraso", penalidadeAtraso);
-        } catch (NumberFormatException e) {
-            throw new ConfiguracaoInvalidaException(e);
+    private void aplicar(Properties propriedades) throws ConfiguracaoInvalidaException {
+        tarifaMinutoAvulso = decimal(propriedades, "tarifaMinutoAvulso", tarifaMinutoAvulso);
+        franquiaAssinante = inteiro(propriedades, "franquiaAssinante", franquiaAssinante);
+        excedenteAssinante = decimal(propriedades, "excedenteAssinante", excedenteAssinante);
+        mensalidadePadraoAssinante = decimal(propriedades, "mensalidadePadraoAssinante", mensalidadePadraoAssinante);
+        adicionalMinutoEletrica = decimal(propriedades, "adicionalMinutoEletrica", adicionalMinutoEletrica);
+        bateriaMinima = inteiro(propriedades, "bateriaMinima", bateriaMinima);
+        carenciaMinutos = inteiro(propriedades, "carenciaMinutos", (int) carenciaMinutos);
+        tempoMaximoMinutos = inteiro(propriedades, "tempoMaximoMinutos", (int) tempoMaximoMinutos);
+        penalidadeAtraso = decimal(propriedades, "penalidadeAtraso", penalidadeAtraso);
+    }
+
+    /** Valor decimal não negativo da chave, ou o padrão se a chave não existir. */
+    private static BigDecimal decimal(Properties propriedades, String chave, BigDecimal padrao)
+            throws ConfiguracaoInvalidaException {
+        String valor = propriedades.getProperty(chave);
+        if (valor == null) {
+            return padrao;
         }
+        BigDecimal numero = Validador.decimal(valor, ConfiguracaoInvalidaException::new);
+        recusarSeNegativo(numero.signum() < 0);
+        return numero;
     }
 
-    private static BigDecimal decimal(Properties p, String chave, BigDecimal padrao) {
-        String valor = p.getProperty(chave);
-        BigDecimal numero = valor == null ? padrao : new BigDecimal(valor.trim());
-        return exigirNaoNegativo(numero.signum(), numero);
-    }
-
-    private static long inteiro(Properties p, String chave, long padrao) {
-        String valor = p.getProperty(chave);
-        long numero = valor == null ? padrao : Long.parseLong(valor.trim());
-        return exigirNaoNegativo(Long.signum(numero), numero);
-    }
-
-    private static <T> T exigirNaoNegativo(int sinal, T valor) {
-        if (sinal < 0) {
-            throw new NumberFormatException("valor negativo");
+    /** Valor inteiro não negativo da chave, ou o padrão se a chave não existir. */
+    private static int inteiro(Properties propriedades, String chave, int padrao) throws ConfiguracaoInvalidaException {
+        String valor = propriedades.getProperty(chave);
+        if (valor == null) {
+            return padrao;
         }
-        return valor;
+        int numero = Validador.inteiro(valor, ConfiguracaoInvalidaException::new);
+        recusarSeNegativo(numero < 0);
+        return numero;
+    }
+
+    private static void recusarSeNegativo(boolean negativo) throws ConfiguracaoInvalidaException {
+        if (negativo) {
+            throw new ConfiguracaoInvalidaException();
+        }
     }
 
     public BigDecimal getTarifaMinutoAvulso() { return tarifaMinutoAvulso; }

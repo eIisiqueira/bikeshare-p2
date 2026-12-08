@@ -91,8 +91,9 @@ Valores negativos ou não numéricos geram erro de configuração ao iniciar.
 
 | Pacote | Responsabilidade |
 |---|---|
-| `Facade` | Ponto de entrada dos testes; só repassa cada chamada |
-| `sistema` | `Bikeshare` (coordena estado, persistência e execução atômica dos comandos) e `EstadoSistema` (guarda as entidades) |
+| `Facade` | Ponto de entrada dos testes; só repassa cada chamada ao serviço do assunto |
+| `sistema` | `Bikeshare` (monta o sistema, recarrega o estado, zera e encerra) e `ExecutorDeComandos` (executa cada alteração de forma atômica: se falhar, o estado volta ao anterior) |
+| `repositorio` | `EstadoSistema`: guarda e encontra as entidades e gera os ids |
 | `servico` | Casos de uso por assunto: usuários, estações/bicicletas, aluguéis |
 | `modelo.*` | Entidades e regras: usuário, pagamento, plano, estação, bicicleta, aluguel |
 | `persistencia` | Salvar, carregar e copiar o estado (`Serializable`) |

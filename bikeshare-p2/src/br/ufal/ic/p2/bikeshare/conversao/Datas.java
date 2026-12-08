@@ -29,7 +29,7 @@ public final class Datas {
         Validador.obrigatorio(texto, DataNulaException::new);
         try {
             return LocalDateTime.parse(texto.trim(), FORMATO);
-        } catch (DateTimeParseException e) {
+        } catch (DateTimeParseException erro) {
             throw new DataInvalidaException();
         }
     }

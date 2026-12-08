@@ -5,7 +5,7 @@ import br.ufal.ic.p2.bikeshare.excecao.BikeshareException;
 import br.ufal.ic.p2.bikeshare.excecao.sistema.FalhaAoApagarEstadoException;
 import br.ufal.ic.p2.bikeshare.excecao.sistema.FalhaAoCarregarEstadoException;
 import br.ufal.ic.p2.bikeshare.excecao.sistema.FalhaAoSalvarEstadoException;
-import br.ufal.ic.p2.bikeshare.sistema.EstadoSistema;
+import br.ufal.ic.p2.bikeshare.repositorio.EstadoSistema;
 
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
@@ -42,8 +42,8 @@ public class Persistencia {
         }
         try (InputStream entrada = Files.newInputStream(arquivo)) {
             return ler(entrada);
-        } catch (IOException | ClassNotFoundException | ClassCastException e) {
-            throw new FalhaAoCarregarEstadoException(e);
+        } catch (IOException | ClassNotFoundException | ClassCastException erro) {
+            throw new FalhaAoCarregarEstadoException(erro);
         }
     }
 
@@ -51,8 +51,8 @@ public class Persistencia {
     public void salvar(EstadoSistema estado) throws FalhaAoSalvarEstadoException {
         try (OutputStream saida = Files.newOutputStream(arquivo)) {
             escrever(estado, saida);
-        } catch (IOException e) {
-            throw new FalhaAoSalvarEstadoException(e);
+        } catch (IOException erro) {
+            throw new FalhaAoSalvarEstadoException(erro);
         }
     }
 
@@ -60,8 +60,8 @@ public class Persistencia {
     public void apagar() throws FalhaAoApagarEstadoException {
         try {
             Files.deleteIfExists(arquivo);
-        } catch (IOException e) {
-            throw new FalhaAoApagarEstadoException(e);
+        } catch (IOException erro) {
+            throw new FalhaAoApagarEstadoException(erro);
         }
     }
 
@@ -71,8 +71,8 @@ public class Persistencia {
         try {
             escrever(estado, bytes);
             return ler(new ByteArrayInputStream(bytes.toByteArray()));
-        } catch (IOException | ClassNotFoundException e) {
-            throw new FalhaAoSalvarEstadoException(e);
+        } catch (IOException | ClassNotFoundException erro) {
+            throw new FalhaAoSalvarEstadoException(erro);
         }
     }
 

@@ -6,7 +6,6 @@ import br.ufal.ic.p2.bikeshare.excecao.BikeshareException;
 import br.ufal.ic.p2.bikeshare.excecao.aluguel.AluguelNaoEmAndamentoException;
 import br.ufal.ic.p2.bikeshare.excecao.entrada.NomeNuloException;
 import br.ufal.ic.p2.bikeshare.excecao.entrada.ValorNaoPositivoException;
-import br.ufal.ic.p2.bikeshare.excecao.pagamento.MetodoPagamentoInvalidoException;
 import br.ufal.ic.p2.bikeshare.excecao.plano.PlanoInvalidoException;
 import br.ufal.ic.p2.bikeshare.excecao.plano.PlanoSemMensalidadeException;
 import br.ufal.ic.p2.bikeshare.excecao.usuario.EmailInvalidoException;
@@ -21,6 +20,7 @@ import br.ufal.ic.p2.bikeshare.modelo.aluguel.Aluguel;
 import br.ufal.ic.p2.bikeshare.modelo.pagamento.MetodoPagamento;
 import br.ufal.ic.p2.bikeshare.modelo.pagamento.SaldoPreCarregado;
 import br.ufal.ic.p2.bikeshare.modelo.pagamento.SemMetodoPagamento;
+import br.ufal.ic.p2.bikeshare.modelo.pagamento.TipoMetodoPagamento;
 import br.ufal.ic.p2.bikeshare.modelo.plano.Plano;
 
 import java.io.Serializable;
@@ -151,18 +151,20 @@ public abstract class Usuario implements Serializable {
         mensalidade = novo.getMensalidadePadrao();
     }
 
-    public void alterarMetodoPagamento(MetodoPagamento novo) throws MetodoPagamentoInvalidoException {
-        this.metodoPagamento = Validador.presente(novo, MetodoPagamentoInvalidoException::new);
+    /**
+     * Troca o método de pagamento pelo indicado no comando. Ao voltar para saldo pré-carregado,
+     * o usuário reencontra o saldo que já tinha.
+     *
+     * @param dados dados extras do método (cartão: número e validade; pix: chave; saldo: nenhum)
+     * @throws BikeshareException método inexistente, quantidade errada de dados ou dados inválidos
+     */
+    public void escolherMetodoPagamento(String metodo, String... dados) throws BikeshareException {
+        this.metodoPagamento = TipoMetodoPagamento.criar(metodo, carteira, dados);
     }
 
     /** Recarrega o saldo; só funciona se o método atual for saldo pré-carregado. */
     public void recarregarSaldo(String valor) throws BikeshareException {
         metodoPagamento.recarregar(valor);
-    }
-
-    /** Carteira de saldo do usuário (mantida mesmo quando ele usa outro método). */
-    public SaldoPreCarregado getCarteira() {
-        return carteira;
     }
 
     public boolean usaEmail(String outroEmail) {

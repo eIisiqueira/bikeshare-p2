@@ -6,26 +6,31 @@ import br.ufal.ic.p2.bikeshare.excecao.bicicleta.BicicletaJaExisteException;
 import br.ufal.ic.p2.bikeshare.modelo.bicicleta.Bicicleta;
 import br.ufal.ic.p2.bikeshare.modelo.bicicleta.TipoBicicleta;
 import br.ufal.ic.p2.bikeshare.modelo.estacao.Estacao;
-import br.ufal.ic.p2.bikeshare.sistema.EstadoSistema;
+import br.ufal.ic.p2.bikeshare.repositorio.EstadoSistema;
+import br.ufal.ic.p2.bikeshare.sistema.ExecutorDeComandos;
 
 /**
  * Casos de uso de estações e bicicletas (US5 a US7): cadastro de estação, entrada e saída
- * de bicicletas e consultas de disponibilidade.
+ * de bicicletas e consultas de disponibilidade. Alterações passam pelo {@link ExecutorDeComandos}.
  */
 public class ServicoEstacoes {
     private final EstadoSistema estado;
+    private final ExecutorDeComandos executor;
     private final Configuracao config;
 
-    public ServicoEstacoes(EstadoSistema estado, Configuracao config) {
+    public ServicoEstacoes(EstadoSistema estado, ExecutorDeComandos executor, Configuracao config) {
         this.estado = estado;
+        this.executor = executor;
         this.config = config;
     }
 
     /** Cadastra uma estação; a própria estação valida nome, endereço e capacidade. */
     public String criarEstacao(String nome, String endereco, String capacidade) throws BikeshareException {
-        Estacao estacao = new Estacao(estado.novoIdEstacao(), nome, endereco, capacidade);
-        estado.adicionar(estacao);
-        return estacao.getId();
+        return executor.executar(() -> {
+            Estacao estacao = new Estacao(estado.novoIdEstacao(), nome, endereco, capacidade);
+            estado.adicionar(estacao);
+            return estacao.getId();
+        });
     }
 
     /**
@@ -35,21 +40,25 @@ public class ServicoEstacoes {
      */
     public void adicionarBicicleta(String idEstacao, String idBicicleta, String tipo, String nivelBateria)
             throws BikeshareException {
-        Estacao estacao = estado.buscarEstacao(idEstacao);
-        if (estado.existeBicicleta(idBicicleta)) {
-            throw new BicicletaJaExisteException();
-        }
-        Bicicleta bicicleta = TipoBicicleta.criar(tipo, idBicicleta, nivelBateria);
-        estacao.cadastrar(bicicleta);
-        estado.adicionar(bicicleta);
+        executor.executar(() -> {
+            Estacao estacao = estado.buscarEstacao(idEstacao);
+            if (estado.existeBicicleta(idBicicleta)) {
+                throw new BicicletaJaExisteException();
+            }
+            Bicicleta bicicleta = TipoBicicleta.criar(tipo, idBicicleta, nivelBateria);
+            estacao.cadastrar(bicicleta);
+            estado.adicionar(bicicleta);
+        });
     }
 
     /** Remove a bicicleta do sistema; o mesmo id pode ser cadastrado de novo depois. */
     public void removerBicicleta(String idEstacao, String idBicicleta) throws BikeshareException {
-        Estacao estacao = estado.buscarEstacao(idEstacao);
-        Bicicleta bicicleta = estado.buscarBicicleta(idBicicleta);
-        estacao.liberar(bicicleta);
-        estado.remover(bicicleta);
+        executor.executar(() -> {
+            Estacao estacao = estado.buscarEstacao(idEstacao);
+            Bicicleta bicicleta = estado.buscarBicicleta(idBicicleta);
+            estacao.liberar(bicicleta);
+            estado.remover(bicicleta);
+        });
     }
 
     public String getAtributoBicicleta(String idBicicleta, String atributo) throws BikeshareException {

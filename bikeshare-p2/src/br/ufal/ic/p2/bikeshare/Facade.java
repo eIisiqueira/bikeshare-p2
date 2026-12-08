@@ -1,22 +1,32 @@
 package br.ufal.ic.p2.bikeshare;
 
 import br.ufal.ic.p2.bikeshare.excecao.BikeshareException;
+import br.ufal.ic.p2.bikeshare.servico.ServicoAlugueis;
+import br.ufal.ic.p2.bikeshare.servico.ServicoEstacoes;
+import br.ufal.ic.p2.bikeshare.servico.ServicoUsuarios;
 import br.ufal.ic.p2.bikeshare.sistema.Bikeshare;
 
 /**
  * Ponto único de entrada do BIKESHARE (RNF BS01), chamado pelos scripts do EasyAccept.
  * <p>
- * Cada método só repassa a chamada para o {@link Bikeshare}: a Facade não valida, não calcula,
- * não guarda dados e não mexe em arquivos.
+ * Cada método só repassa a chamada para o serviço do assunto (usuários, estações ou aluguéis) ou,
+ * no ciclo de vida, para o {@link Bikeshare}. A Facade não valida, não calcula, não guarda dados
+ * e não mexe em arquivos: quem monta o sistema e recarrega o estado é {@link Bikeshare#iniciar()}.
  */
 public class Facade {
 
     private static final String AINDA_NAO_IMPLEMENTADO = "Ainda não implementado.";
 
-    private final Bikeshare bikeshare;
+    private final Bikeshare sistema;
+    private final ServicoUsuarios usuarios;
+    private final ServicoEstacoes estacoes;
+    private final ServicoAlugueis alugueis;
 
     public Facade() throws BikeshareException {
-        bikeshare = new Bikeshare();
+        sistema = Bikeshare.iniciar();
+        usuarios = sistema.getUsuarios();
+        estacoes = sistema.getEstacoes();
+        alugueis = sistema.getAlugueis();
     }
 
     // =====================================================================
@@ -25,22 +35,22 @@ public class Facade {
 
     public String criarUsuario(String nome, String email, String senha, String tipo, String cpf)
             throws BikeshareException {
-        return bikeshare.criarUsuarioPessoaFisica(nome, email, senha, tipo, cpf, null, null);
+        return usuarios.criarPessoaFisica(nome, email, senha, tipo, cpf, null, null);
     }
 
     public String criarUsuario(String nome, String email, String senha, String tipo, String cnpj,
                                String razaoSocial) throws BikeshareException {
-        return bikeshare.criarUsuarioPessoaJuridica(nome, email, senha, tipo, cnpj, razaoSocial, null, null);
+        return usuarios.criarPessoaJuridica(nome, email, senha, tipo, cnpj, razaoSocial, null, null);
     }
 
     public String criarUsuario(String nome, String email, String senha, String tipo, String cpf,
                                String plano, String mensalidade) throws BikeshareException {
-        return bikeshare.criarUsuarioPessoaFisica(nome, email, senha, tipo, cpf, plano, mensalidade);
+        return usuarios.criarPessoaFisica(nome, email, senha, tipo, cpf, plano, mensalidade);
     }
 
     public String criarUsuario(String nome, String email, String senha, String tipo, String cnpj,
                                String razaoSocial, String plano, String mensalidade) throws BikeshareException {
-        return bikeshare.criarUsuarioPessoaJuridica(nome, email, senha, tipo, cnpj, razaoSocial, plano,
+        return usuarios.criarPessoaJuridica(nome, email, senha, tipo, cnpj, razaoSocial, plano,
                 mensalidade);
     }
 
@@ -49,11 +59,11 @@ public class Facade {
     // =====================================================================
 
     public String getAtributoUsuario(String usuario, String atributo) throws BikeshareException {
-        return bikeshare.getAtributoUsuario(usuario, atributo);
+        return usuarios.getAtributo(usuario, atributo);
     }
 
     public String getUsuarioPorEmail(String email) throws BikeshareException {
-        return bikeshare.getUsuarioPorEmail(email);
+        return usuarios.getPorEmail(email);
     }
 
     // =====================================================================
@@ -61,17 +71,17 @@ public class Facade {
     // =====================================================================
 
     public void alterarUsuario(String usuario, String atributo, String valor) throws BikeshareException {
-        bikeshare.alterarUsuario(usuario, atributo, valor);
+        usuarios.alterar(usuario, atributo, valor);
     }
 
     public void alterarUsuario(String usuario, String atributo, String metodo, String chave)
             throws BikeshareException {
-        bikeshare.alterarMetodoPagamento(usuario, atributo, metodo, chave);
+        usuarios.alterarMetodoPagamento(usuario, atributo, metodo, chave);
     }
 
     public void alterarUsuario(String usuario, String atributo, String metodo, String numero, String validade)
             throws BikeshareException {
-        bikeshare.alterarMetodoPagamento(usuario, atributo, metodo, numero, validade);
+        usuarios.alterarMetodoPagamento(usuario, atributo, metodo, numero, validade);
     }
 
     // =====================================================================
@@ -79,7 +89,7 @@ public class Facade {
     // =====================================================================
 
     public void removerUsuario(String usuario) throws BikeshareException {
-        bikeshare.removerUsuario(usuario);
+        usuarios.remover(usuario);
     }
 
     // =====================================================================
@@ -87,7 +97,7 @@ public class Facade {
     // =====================================================================
 
     public String criarEstacao(String nome, String endereco, String capacidade) throws BikeshareException {
-        return bikeshare.criarEstacao(nome, endereco, capacidade);
+        return estacoes.criarEstacao(nome, endereco, capacidade);
     }
 
     // =====================================================================
@@ -95,20 +105,20 @@ public class Facade {
     // =====================================================================
 
     public void adicionarBicicleta(String estacao, String bicicleta, String tipo) throws BikeshareException {
-        bikeshare.adicionarBicicleta(estacao, bicicleta, tipo, null);
+        estacoes.adicionarBicicleta(estacao, bicicleta, tipo, null);
     }
 
     public void adicionarBicicleta(String estacao, String bicicleta, String tipo, String nivelBateria)
             throws BikeshareException {
-        bikeshare.adicionarBicicleta(estacao, bicicleta, tipo, nivelBateria);
+        estacoes.adicionarBicicleta(estacao, bicicleta, tipo, nivelBateria);
     }
 
     public void removerBicicleta(String estacao, String bicicleta) throws BikeshareException {
-        bikeshare.removerBicicleta(estacao, bicicleta);
+        estacoes.removerBicicleta(estacao, bicicleta);
     }
 
     public String getAtributoBicicleta(String bicicleta, String atributo) throws BikeshareException {
-        return bikeshare.getAtributoBicicleta(bicicleta, atributo);
+        return estacoes.getAtributoBicicleta(bicicleta, atributo);
     }
 
     // =====================================================================
@@ -116,15 +126,15 @@ public class Facade {
     // =====================================================================
 
     public String getBicicletasDisponiveis(String estacao) throws BikeshareException {
-        return bikeshare.getBicicletasDisponiveis(estacao);
+        return estacoes.getBicicletasDisponiveis(estacao);
     }
 
     public String getVagasDisponiveis(String estacao) throws BikeshareException {
-        return bikeshare.getVagasDisponiveis(estacao);
+        return estacoes.getVagasDisponiveis(estacao);
     }
 
     public String getEstadoBicicleta(String bicicleta) throws BikeshareException {
-        return bikeshare.getEstadoBicicleta(bicicleta);
+        return estacoes.getEstadoBicicleta(bicicleta);
     }
 
     // =====================================================================
@@ -133,7 +143,7 @@ public class Facade {
 
     public String retirarBicicleta(String usuario, String estacao, String bicicleta, String data)
             throws BikeshareException {
-        return bikeshare.retirarBicicleta(usuario, estacao, bicicleta, data);
+        return alugueis.retirar(usuario, estacao, bicicleta, data);
     }
 
     // =====================================================================
@@ -141,7 +151,7 @@ public class Facade {
     // =====================================================================
 
     public void devolverBicicleta(String aluguel, String estacao, String data) throws BikeshareException {
-        bikeshare.devolverBicicleta(aluguel, estacao, data);
+        alugueis.devolver(aluguel, estacao, data);
     }
 
     // =====================================================================
@@ -157,7 +167,7 @@ public class Facade {
     }
 
     public String getAtributoAluguel(String aluguel, String atributo) throws BikeshareException {
-        return bikeshare.getAtributoAluguel(aluguel, atributo);
+        return alugueis.getAtributoAluguel(aluguel, atributo);
     }
 
     // =====================================================================
@@ -213,10 +223,10 @@ public class Facade {
     // =====================================================================
 
     public void zerarSistema() throws BikeshareException {
-        bikeshare.zerar();
+        sistema.zerar();
     }
 
     public void encerrarSistema() throws BikeshareException {
-        bikeshare.encerrar();
+        sistema.encerrar();
     }
 }

@@ -62,8 +62,8 @@ public class Estacao implements Serializable {
     /** Quantas bicicletas daqui podem ser retiradas agora. */
     public int contarDisponiveis(Configuracao config) {
         int total = 0;
-        for (Bicicleta b : bicicletas) {
-            if (b.estaDisponivel(config)) {
+        for (Bicicleta bicicleta : bicicletas) {
+            if (bicicleta.estaDisponivel(config)) {
                 total++;
             }
         }
