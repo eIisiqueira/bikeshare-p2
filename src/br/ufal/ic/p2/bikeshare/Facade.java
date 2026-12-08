@@ -1,137 +1,157 @@
 package br.ufal.ic.p2.bikeshare;
 
-import br.ufal.ic.p2.bikeshare.sistema.Persistencia;
-import br.ufal.ic.p2.bikeshare.sistema.Sistema;
+import br.ufal.ic.p2.bikeshare.excecao.BikeshareException;
+import br.ufal.ic.p2.bikeshare.servico.ServicoAlugueis;
+import br.ufal.ic.p2.bikeshare.servico.ServicoEstacoes;
+import br.ufal.ic.p2.bikeshare.servico.ServicoUsuarios;
+import br.ufal.ic.p2.bikeshare.sistema.Bikeshare;
 
 /**
  * Ponto único de entrada do BIKESHARE (RNF BS01), chamado pelos scripts do EasyAccept.
  * <p>
- * A Facade só adapta: recebe as strings do comando, escolhe a operação certa do
- * {@link Sistema} e devolve o resultado como string. Nenhuma regra de negócio fica aqui.
- * Ao ser criada, recarrega o estado salvo pela execução anterior.
+ * Cada método só repassa a chamada para o serviço do assunto (usuários, estações ou aluguéis) ou,
+ * no ciclo de vida, para o {@link Bikeshare}. A Facade não valida, não calcula, não guarda dados
+ * e não mexe em arquivos: quem monta o sistema e recarrega o estado é {@link Bikeshare#iniciar()}.
  */
 public class Facade {
 
     private static final String AINDA_NAO_IMPLEMENTADO = "Ainda não implementado.";
 
-    private Sistema sistema = Persistencia.carregar();
+    private final Bikeshare sistema;
+    private final ServicoUsuarios usuarios;
+    private final ServicoEstacoes estacoes;
+    private final ServicoAlugueis alugueis;
+
+    public Facade() throws BikeshareException {
+        sistema = Bikeshare.iniciar();
+        usuarios = sistema.getUsuarios();
+        estacoes = sistema.getEstacoes();
+        alugueis = sistema.getAlugueis();
+    }
 
     // =====================================================================
     // US1 - Cadastro de usuario
     // =====================================================================
 
-    public String criarUsuario(String nome, String email, String senha, String tipo, String cpfOuCnpj) {
-        return sistema.criarUsuarioPessoaFisica(nome, email, senha, tipo, cpfOuCnpj, null, null);
-    }
-
-    public String criarUsuario(String nome, String email, String senha, String tipo, String cnpj, String razaoSocial) {
-        return sistema.criarUsuarioPessoaJuridica(nome, email, senha, tipo, cnpj, razaoSocial, null, null);
-    }
-
-    public String criarUsuario(String nome, String email, String senha, String tipo, String cpf,
-                                String plano, String mensalidade) {
-        return sistema.criarUsuarioPessoaFisica(nome, email, senha, tipo, cpf, plano, mensalidade);
+    public String criarUsuario(String nome, String email, String senha, String tipo, String cpf)
+            throws BikeshareException {
+        return usuarios.criarPessoaFisica(nome, email, senha, tipo, cpf, null, null);
     }
 
     public String criarUsuario(String nome, String email, String senha, String tipo, String cnpj,
-                                String razaoSocial, String plano, String mensalidade) {
-        return sistema.criarUsuarioPessoaJuridica(nome, email, senha, tipo, cnpj, razaoSocial, plano, mensalidade);
+                               String razaoSocial) throws BikeshareException {
+        return usuarios.criarPessoaJuridica(nome, email, senha, tipo, cnpj, razaoSocial, null, null);
+    }
+
+    public String criarUsuario(String nome, String email, String senha, String tipo, String cpf,
+                               String plano, String mensalidade) throws BikeshareException {
+        return usuarios.criarPessoaFisica(nome, email, senha, tipo, cpf, plano, mensalidade);
+    }
+
+    public String criarUsuario(String nome, String email, String senha, String tipo, String cnpj,
+                               String razaoSocial, String plano, String mensalidade) throws BikeshareException {
+        return usuarios.criarPessoaJuridica(nome, email, senha, tipo, cnpj, razaoSocial, plano,
+                mensalidade);
     }
 
     // =====================================================================
     // US2 - Consulta de usuario
     // =====================================================================
 
-    public String getAtributoUsuario(String usuario, String atributo) {
-        return sistema.getAtributoUsuario(usuario, atributo);
+    public String getAtributoUsuario(String usuario, String atributo) throws BikeshareException {
+        return usuarios.getAtributo(usuario, atributo);
     }
 
-    public String getUsuarioPorEmail(String email) {
-        return sistema.getUsuarioPorEmail(email);
+    public String getUsuarioPorEmail(String email) throws BikeshareException {
+        return usuarios.getPorEmail(email);
     }
 
     // =====================================================================
     // US3 - Alteracao de usuario (inclui metodo de pagamento)
     // =====================================================================
 
-    public void alterarUsuario(String usuario, String atributo, String valor) {
-        sistema.alterarUsuario(usuario, atributo, valor);
+    public void alterarUsuario(String usuario, String atributo, String valor) throws BikeshareException {
+        usuarios.alterar(usuario, atributo, valor);
     }
 
-    public void alterarUsuario(String usuario, String atributo, String valor1, String chave) {
-        sistema.alterarUsuario(usuario, atributo, valor1, new String[]{chave});
+    public void alterarUsuario(String usuario, String atributo, String metodo, String chave)
+            throws BikeshareException {
+        usuarios.alterarMetodoPagamento(usuario, atributo, metodo, chave);
     }
 
-    public void alterarUsuario(String usuario, String atributo, String valor1, String numero, String validade) {
-        sistema.alterarUsuario(usuario, atributo, valor1, new String[]{numero, validade});
+    public void alterarUsuario(String usuario, String atributo, String metodo, String numero, String validade)
+            throws BikeshareException {
+        usuarios.alterarMetodoPagamento(usuario, atributo, metodo, numero, validade);
     }
 
     // =====================================================================
     // US4 - Remocao de usuario
     // =====================================================================
 
-    public void removerUsuario(String usuario) {
-        sistema.removerUsuario(usuario);
+    public void removerUsuario(String usuario) throws BikeshareException {
+        usuarios.remover(usuario);
     }
 
     // =====================================================================
     // US5 - Cadastro de estacao
     // =====================================================================
 
-    public String criarEstacao(String nome, String endereco, String capacidade) {
-        return sistema.criarEstacao(nome, endereco, capacidade);
+    public String criarEstacao(String nome, String endereco, String capacidade) throws BikeshareException {
+        return estacoes.criarEstacao(nome, endereco, capacidade);
     }
 
     // =====================================================================
     // US6 - Gestao de bicicletas na estacao
     // =====================================================================
 
-    public void adicionarBicicleta(String estacao, String bicicleta, String tipo) {
-        sistema.adicionarBicicleta(estacao, bicicleta, tipo, null);
+    public void adicionarBicicleta(String estacao, String bicicleta, String tipo) throws BikeshareException {
+        estacoes.adicionarBicicleta(estacao, bicicleta, tipo, null);
     }
 
-    public void adicionarBicicleta(String estacao, String bicicleta, String tipo, String nivelBateria) {
-        sistema.adicionarBicicleta(estacao, bicicleta, tipo, nivelBateria);
+    public void adicionarBicicleta(String estacao, String bicicleta, String tipo, String nivelBateria)
+            throws BikeshareException {
+        estacoes.adicionarBicicleta(estacao, bicicleta, tipo, nivelBateria);
     }
 
-    public void removerBicicleta(String estacao, String bicicleta) {
-        sistema.removerBicicleta(estacao, bicicleta);
+    public void removerBicicleta(String estacao, String bicicleta) throws BikeshareException {
+        estacoes.removerBicicleta(estacao, bicicleta);
     }
 
-    public String getAtributoBicicleta(String bicicleta, String atributo) {
-        return sistema.getAtributoBicicleta(bicicleta, atributo);
+    public String getAtributoBicicleta(String bicicleta, String atributo) throws BikeshareException {
+        return estacoes.getAtributoBicicleta(bicicleta, atributo);
     }
 
     // =====================================================================
     // US7 - Consulta de disponibilidade
     // =====================================================================
 
-    public String getBicicletasDisponiveis(String estacao) {
-        return String.valueOf(sistema.getBicicletasDisponiveis(estacao));
+    public String getBicicletasDisponiveis(String estacao) throws BikeshareException {
+        return estacoes.getBicicletasDisponiveis(estacao);
     }
 
-    public String getVagasDisponiveis(String estacao) {
-        return String.valueOf(sistema.getVagasDisponiveis(estacao));
+    public String getVagasDisponiveis(String estacao) throws BikeshareException {
+        return estacoes.getVagasDisponiveis(estacao);
     }
 
-    public String getEstadoBicicleta(String bicicleta) {
-        return sistema.getEstadoBicicleta(bicicleta);
+    public String getEstadoBicicleta(String bicicleta) throws BikeshareException {
+        return estacoes.getEstadoBicicleta(bicicleta);
     }
 
     // =====================================================================
     // US8 - Retirada de bicicleta
     // =====================================================================
 
-    public String retirarBicicleta(String usuario, String estacao, String bicicleta, String data) {
-        return sistema.retirarBicicleta(usuario, estacao, bicicleta, data);
+    public String retirarBicicleta(String usuario, String estacao, String bicicleta, String data)
+            throws BikeshareException {
+        return alugueis.retirar(usuario, estacao, bicicleta, data);
     }
 
     // =====================================================================
     // US9 - Devolucao de bicicleta
     // =====================================================================
 
-    public void devolverBicicleta(String aluguel, String estacao, String data) {
-        sistema.devolverBicicleta(aluguel, estacao, data);
+    public void devolverBicicleta(String aluguel, String estacao, String data) throws BikeshareException {
+        alugueis.devolver(aluguel, estacao, data);
     }
 
     // =====================================================================
@@ -146,8 +166,8 @@ public class Facade {
         throw new UnsupportedOperationException(AINDA_NAO_IMPLEMENTADO);
     }
 
-    public String getAtributoAluguel(String aluguel, String atributo) {
-        return sistema.getAtributoAluguel(aluguel, atributo);
+    public String getAtributoAluguel(String aluguel, String atributo) throws BikeshareException {
+        return alugueis.getAtributoAluguel(aluguel, atributo);
     }
 
     // =====================================================================
@@ -202,14 +222,11 @@ public class Facade {
     // Ciclo de vida do sistema
     // =====================================================================
 
-    /** Descarta todo o estado (memória e arquivo salvo) e recomeça os contadores de id. */
-    public void zerarSistema() {
-        sistema = new Sistema();
-        Persistencia.apagar();
+    public void zerarSistema() throws BikeshareException {
+        sistema.zerar();
     }
 
-    /** Salva o estado atual em disco para a próxima execução. */
-    public void encerrarSistema() {
-        Persistencia.salvar(sistema);
+    public void encerrarSistema() throws BikeshareException {
+        sistema.encerrar();
     }
 }

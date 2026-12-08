@@ -46,3 +46,57 @@ Está fora do escopo: qualquer interface gráfica ou web, integração com um ga
 
 ---
 
+
+---
+
+## Como compilar e rodar os testes
+
+Requisitos: Java 17 ou superior. Todos os comandos são executados na **raiz do repositório**.
+
+```bash
+# compilar
+javac -encoding UTF-8 -cp lib/easyaccept.jar -d out $(find src -name "*.java")
+
+# rodar todos os testes de aceitação (us1 a us16, inclusive os de persistência usX_1)
+java -cp out:lib/easyaccept.jar Main          # no Windows, use ; no lugar de :
+
+# rodar um teste específico
+java -cp out:lib/easyaccept.jar easyaccept.EasyAccept br.ufal.ic.p2.bikeshare.Facade tests/us1.txt
+```
+
+O estado do sistema é salvo em `bikeshare_estado.ser` ao executar `encerrarSistema` e recarregado na
+próxima execução. Se esse arquivo estiver corrompido ou for de uma versão antiga do código, o sistema
+avisa com erro em vez de começar vazio: basta apagá-lo.
+
+## Configuração (tarifas e limites)
+
+Os parâmetros de negócio têm valores padrão em `Configuracao.java` e podem ser trocados **sem mexer no
+código**, criando um arquivo `bikeshare.properties` na raiz. Só é preciso informar as chaves que mudam:
+
+```properties
+tarifaMinutoAvulso=0.50
+franquiaAssinante=60
+excedenteAssinante=0.30
+mensalidadePadraoAssinante=30
+adicionalMinutoEletrica=0.20
+bateriaMinima=15
+carenciaMinutos=2
+tempoMaximoMinutos=1440
+penalidadeAtraso=10
+```
+
+Valores negativos ou não numéricos geram erro de configuração ao iniciar.
+
+## Organização do código
+
+| Pacote | Responsabilidade |
+|---|---|
+| `Facade` | Ponto de entrada dos testes; só repassa cada chamada ao serviço do assunto |
+| `sistema` | `Bikeshare` (monta o sistema, recarrega o estado, zera e encerra) e `ExecutorDeComandos` (executa cada alteração de forma atômica: se falhar, o estado volta ao anterior) |
+| `repositorio` | `EstadoSistema`: guarda e encontra as entidades e gera os ids |
+| `servico` | Casos de uso por assunto: usuários, estações/bicicletas, aluguéis |
+| `modelo.*` | Entidades e regras: usuário, pagamento, plano, estação, bicicleta, aluguel |
+| `persistencia` | Salvar, carregar e copiar o estado (`Serializable`) |
+| `configuracao` | Parâmetros de tarifação e limites |
+| `conversao` | Leitura e escrita de datas, números e valores monetários |
+| `excecao.*` | Uma exceção por erro, organizadas por assunto, todas herdando de `BikeshareException` |

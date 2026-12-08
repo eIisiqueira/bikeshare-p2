@@ -1,38 +1,18 @@
 import easyaccept.EasyAccept;
 
+/** Roda todos os testes de aceitação, inclusive as variações de persistência ({@code usX_1}). */
 public class Main {
+    private static final String FACADE = "br.ufal.ic.p2.bikeshare.Facade";
+    private static final String[] TESTES = {
+        "us1", "us1_1", "us2", "us3", "us3_1", "us4", "us4_1", "us5", "us5_1",
+        "us6", "us6_1", "us7", "us8", "us8_1", "us9", "us9_1",
+        "us10", "us10_1", "us11", "us11_1", "us12", "us12_1", "us13", "us13_1",
+        "us14", "us14_1", "us15", "us15_1", "us16", "us16_1"
+    };
 
     public static void main(String[] args) {
-        String facade = "br.ufal.ic.p2.bikeshare.Facade";
-        EasyAccept.main(new String[]{facade, "tests/us1.txt"});
-        EasyAccept.main(new String[]{facade, "tests/us1_1.txt"});
-        EasyAccept.main(new String[]{facade, "tests/us2.txt"});
-        EasyAccept.main(new String[]{facade, "tests/us3.txt"});
-        EasyAccept.main(new String[]{facade, "tests/us3_1.txt"});
-        EasyAccept.main(new String[]{facade, "tests/us4.txt"});
-        EasyAccept.main(new String[]{facade, "tests/us4_1.txt"});
-        EasyAccept.main(new String[]{facade, "tests/us5.txt"});
-        EasyAccept.main(new String[]{facade, "tests/us5_1.txt"});
-        EasyAccept.main(new String[]{facade, "tests/us6.txt"});
-        EasyAccept.main(new String[]{facade, "tests/us6_1.txt"});
-        EasyAccept.main(new String[]{facade, "tests/us7.txt"});
-        EasyAccept.main(new String[]{facade, "tests/us8.txt"});
-        EasyAccept.main(new String[]{facade, "tests/us8_1.txt"});
-        EasyAccept.main(new String[]{facade, "tests/us9.txt"});
-        EasyAccept.main(new String[]{facade, "tests/us9_1.txt"});
-        EasyAccept.main(new String[]{facade, "tests/us10.txt"});
-        EasyAccept.main(new String[]{facade, "tests/us10_1.txt"});
-        EasyAccept.main(new String[]{facade, "tests/us11.txt"});
-        EasyAccept.main(new String[]{facade, "tests/us11_1.txt"});
-        EasyAccept.main(new String[]{facade, "tests/us12.txt"});
-        EasyAccept.main(new String[]{facade, "tests/us12_1.txt"});
-        EasyAccept.main(new String[]{facade, "tests/us13.txt"});
-        EasyAccept.main(new String[]{facade, "tests/us13_1.txt"});
-        EasyAccept.main(new String[]{facade, "tests/us14.txt"});
-        EasyAccept.main(new String[]{facade, "tests/us14_1.txt"});
-        EasyAccept.main(new String[]{facade, "tests/us15.txt"});
-        EasyAccept.main(new String[]{facade, "tests/us15_1.txt"});
-        EasyAccept.main(new String[]{facade, "tests/us16.txt"});
-        EasyAccept.main(new String[]{facade, "tests/us16_1.txt"});
+        for (String teste : TESTES) {
+            EasyAccept.main(new String[]{FACADE, "tests/" + teste + ".txt"});
+        }
     }
 }
