@@ -10,6 +10,7 @@ import br.ufal.ic.p2.bikeshare.excecao.plano.PlanoSemMensalidadeException;
 import br.ufal.ic.p2.bikeshare.excecao.usuario.EmailInvalidoException;
 import br.ufal.ic.p2.bikeshare.excecao.usuario.EmailNuloException;
 import br.ufal.ic.p2.bikeshare.excecao.usuario.IdUsuarioNuloException;
+import br.ufal.ic.p2.bikeshare.excecao.usuario.SenhaCurtaException;
 import br.ufal.ic.p2.bikeshare.excecao.usuario.SenhaNulaException;
 import br.ufal.ic.p2.bikeshare.excecao.usuario.UsuarioComAluguelEmAndamentoException;
 import br.ufal.ic.p2.bikeshare.excecao.usuario.UsuarioNaoPessoaFisicaException;
@@ -40,6 +41,7 @@ import java.util.Optional;
 public abstract class Usuario implements Serializable {
     private static final long serialVersionUID = 1L;
     private static final String FORMATO_EMAIL = "[^@\\s]+@[^@\\s]+";
+    private static final int TAMANHO_MINIMO_SENHA = 2;
 
     private final String id;
     private String nome;
@@ -120,9 +122,16 @@ public abstract class Usuario implements Serializable {
         this.email = Validador.formato(novoEmail, FORMATO_EMAIL, EmailInvalidoException::new);
     }
 
-    /** A senha só precisa não ser vazia: os testes aceitam senhas curtas (ex.: "x9" na US3). */
-    public final void alterarSenha(String novaSenha) throws SenhaNulaException {
-        this.senha = Validador.obrigatorio(novaSenha, SenhaNulaException::new);
+    /**
+     * A senha não pode ser vazia nem ter menos de {@value #TAMANHO_MINIMO_SENHA} caracteres.
+     * O mínimo é 2 porque os testes aceitam senhas curtas como "x9" (US3).
+     */
+    public final void alterarSenha(String novaSenha) throws BikeshareException {
+        Validador.obrigatorio(novaSenha, SenhaNulaException::new);
+        if (novaSenha.length() < TAMANHO_MINIMO_SENHA) {
+            throw new SenhaCurtaException(TAMANHO_MINIMO_SENHA);
+        }
+        this.senha = novaSenha;
     }
 
     /**
