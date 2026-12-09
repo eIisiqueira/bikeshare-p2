@@ -14,6 +14,8 @@ import java.util.Properties;
 /**
  * Parâmetros de tarifação e limites de negócio (RNF BS04).
  * <p>
+ * Inclui também o nome do arquivo onde o estado é salvo entre execuções.
+ * <p>
  * Os valores padrão ficam aqui, num único lugar. Qualquer um deles pode ser trocado sem
  * mexer no código, criando o arquivo {@code bikeshare.properties} na pasta onde o sistema
  * roda (as chaves têm o mesmo nome dos campos; ver README).
@@ -30,6 +32,7 @@ public class Configuracao {
     private long carenciaMinutos = 2;
     private long tempoMaximoMinutos = 24 * 60;
     private BigDecimal penalidadeAtraso = new BigDecimal("10");
+    private Path arquivoEstado = Path.of("bikeshare_estado.ser");
 
     /** Configuração só com os valores padrão. */
     public Configuracao() {
@@ -68,6 +71,17 @@ public class Configuracao {
         carenciaMinutos = inteiro(propriedades, "carenciaMinutos", (int) carenciaMinutos);
         tempoMaximoMinutos = inteiro(propriedades, "tempoMaximoMinutos", (int) tempoMaximoMinutos);
         penalidadeAtraso = decimal(propriedades, "penalidadeAtraso", penalidadeAtraso);
+        arquivoEstado = caminho(propriedades, "arquivoEstado", arquivoEstado);
+    }
+
+    /** Caminho de arquivo da chave, ou o padrão se a chave não existir. Vazio não é aceito. */
+    private static Path caminho(Properties propriedades, String chave, Path padrao)
+            throws ConfiguracaoInvalidaException {
+        String valor = propriedades.getProperty(chave);
+        if (valor == null) {
+            return padrao;
+        }
+        return Path.of(Validador.obrigatorio(valor, ConfiguracaoInvalidaException::new).trim());
     }
 
     /** Valor decimal não negativo da chave, ou o padrão se a chave não existir. */
@@ -108,4 +122,5 @@ public class Configuracao {
     public long getCarenciaMinutos() { return carenciaMinutos; }
     public long getTempoMaximoMinutos() { return tempoMaximoMinutos; }
     public BigDecimal getPenalidadeAtraso() { return penalidadeAtraso; }
+    public Path getArquivoEstado() { return arquivoEstado; }
 }

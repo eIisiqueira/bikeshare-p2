@@ -5,6 +5,7 @@ import br.ufal.ic.p2.bikeshare.excecao.BikeshareException;
 import br.ufal.ic.p2.bikeshare.modelo.plano.Plano;
 
 import java.io.Serializable;
+import java.util.List;
 
 /**
  * Reúne os repositórios do sistema. É este objeto que é salvo em disco e copiado antes de
@@ -22,11 +23,30 @@ public final class EstadoSistema implements Serializable {
     private final RepositorioAlugueis alugueis = new RepositorioAlugueis();
     private final RepositorioPlanos planos = new RepositorioPlanos();
 
-    /** Estado inicial: vazio, só com os planos avulso e assinante. */
+    /** Estado inicial: vazio, só com os planos padrão (avulso e assinante). */
     public EstadoSistema(Configuracao config) throws BikeshareException {
-        planos.adicionar(Plano.semMensalidade(RepositorioPlanos.AVULSO, 0, config.getTarifaMinutoAvulso()));
-        planos.adicionar(Plano.comMensalidade(RepositorioPlanos.ASSINANTE, config.getFranquiaAssinante(),
-                config.getExcedenteAssinante(), config.getMensalidadePadraoAssinante()));
+        for (Plano padrao : planosPadrao(config)) {
+            planos.adicionar(padrao);
+        }
+    }
+
+    /**
+     * Faz os planos padrão seguirem as tarifas da configuração atual. Usado ao recarregar um
+     * estado salvo: sem isso, uma tarifa trocada no {@code bikeshare.properties} só valeria
+     * depois de apagar o arquivo salvo. Usuários continuam no mesmo objeto de plano, e quem
+     * já contratou o assinante mantém a mensalidade contratada.
+     */
+    public void aplicarConfiguracao(Configuracao config) throws BikeshareException {
+        for (Plano padrao : planosPadrao(config)) {
+            planos.buscar(padrao.getNome()).reajustarPara(padrao);
+        }
+    }
+
+    private static List<Plano> planosPadrao(Configuracao config) throws BikeshareException {
+        return List.of(
+                Plano.semMensalidade(RepositorioPlanos.AVULSO, 0, config.getTarifaMinutoAvulso()),
+                Plano.comMensalidade(RepositorioPlanos.ASSINANTE, config.getFranquiaAssinante(),
+                        config.getExcedenteAssinante(), config.getMensalidadePadraoAssinante()));
     }
 
     /**

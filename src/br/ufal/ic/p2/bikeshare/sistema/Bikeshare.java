@@ -8,8 +8,6 @@ import br.ufal.ic.p2.bikeshare.servico.ServicoAlugueis;
 import br.ufal.ic.p2.bikeshare.servico.ServicoEstacoes;
 import br.ufal.ic.p2.bikeshare.servico.ServicoUsuarios;
 
-import java.nio.file.Path;
-
 /**
  * Monta e controla o ciclo de vida do BIKESHARE: lê a configuração, recarrega o estado salvo,
  * cria os serviços de cada assunto e cuida de zerar e encerrar o sistema.
@@ -18,8 +16,6 @@ import java.nio.file.Path;
  * {@link ServicoEstacoes}, {@link ServicoAlugueis}), que a Facade chama diretamente.
  */
 public class Bikeshare {
-    static final Path ARQUIVO_ESTADO = Path.of("bikeshare_estado.ser");
-
     private final Configuracao config;
     private final Persistencia persistencia;
     private final EstadoSistema estado;
@@ -39,13 +35,16 @@ public class Bikeshare {
 
     /**
      * Inicia o sistema: lê a configuração e recarrega o estado salvo pela execução anterior.
+     * As tarifas atuais da configuração passam a valer também para os planos padrão já salvos.
      *
      * @throws BikeshareException se a configuração ou o arquivo salvo estiverem inválidos
      */
     public static Bikeshare iniciar() throws BikeshareException {
         Configuracao config = Configuracao.carregar(Configuracao.ARQUIVO_PADRAO);
-        Persistencia persistencia = new Persistencia(ARQUIVO_ESTADO);
-        return new Bikeshare(config, persistencia, persistencia.carregar(config));
+        Persistencia persistencia = new Persistencia(config.getArquivoEstado());
+        EstadoSistema estado = persistencia.carregar(config);
+        estado.aplicarConfiguracao(config);
+        return new Bikeshare(config, persistencia, estado);
     }
 
     public ServicoUsuarios getUsuarios() { return usuarios; }

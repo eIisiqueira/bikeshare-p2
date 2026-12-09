@@ -67,8 +67,8 @@ java -cp out:lib/easyaccept.jar Main 16
 java -cp out:lib/easyaccept.jar easyaccept.EasyAccept br.ufal.ic.p2.bikeshare.Facade tests/us1.txt
 ```
 
-O estado do sistema é salvo em `bikeshare_estado.ser` ao executar `encerrarSistema` e recarregado na
-próxima execução. Se esse arquivo estiver corrompido ou for de uma versão antiga do código, o sistema
+O estado do sistema é salvo em `bikeshare_estado.ser` (ou no arquivo da chave `arquivoEstado`) ao executar
+`encerrarSistema` e recarregado na próxima execução. Se esse arquivo estiver corrompido ou for de uma versão antiga do código, o sistema
 avisa com erro em vez de começar vazio: basta apagá-lo.
 
 ## Configuração (tarifas e limites)
@@ -86,9 +86,12 @@ bateriaMinima=15
 carenciaMinutos=2
 tempoMaximoMinutos=1440
 penalidadeAtraso=10
+arquivoEstado=bikeshare_estado.ser
 ```
 
-Valores negativos ou não numéricos geram erro de configuração ao iniciar.
+Valores negativos ou não numéricos geram erro de configuração ao iniciar. As tarifas valem também para um
+estado já salvo: ao recarregar, os planos avulso e assinante passam a seguir a configuração atual (a
+mensalidade que cada usuário já contratou não muda).
 
 ## Organização do código
 

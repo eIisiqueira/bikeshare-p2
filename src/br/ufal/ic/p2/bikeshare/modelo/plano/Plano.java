@@ -28,10 +28,10 @@ public class Plano implements Serializable {
     private static final long serialVersionUID = 1L;
 
     private final String nome;
-    private final int franquiaMinutos;
-    private final BigDecimal valorMinutoExcedente;
+    private int franquiaMinutos;
+    private BigDecimal valorMinutoExcedente;
     /** {@code null} quando o plano não cobra mensalidade (ex.: avulso); nunca sai daqui como null. */
-    private final BigDecimal mensalidadePadrao;
+    private BigDecimal mensalidadePadrao;
 
     /**
      * Plano sem mensalidade, como o avulso.
@@ -74,6 +74,16 @@ public class Plano implements Serializable {
         if (mensalidade != null && mensalidade.signum() < 0) {
             throw new MensalidadeNegativaException();
         }
+    }
+
+    /**
+     * Passa a cobrar como outro plano já validado (franquia, minuto excedente e mensalidade
+     * padrão). Usado para aplicar a configuração atual aos planos padrão salvos.
+     */
+    public void reajustarPara(Plano novasTarifas) {
+        this.franquiaMinutos = novasTarifas.franquiaMinutos;
+        this.valorMinutoExcedente = novasTarifas.valorMinutoExcedente;
+        this.mensalidadePadrao = novasTarifas.mensalidadePadrao;
     }
 
     public String getNome() {
