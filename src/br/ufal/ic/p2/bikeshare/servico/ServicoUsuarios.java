@@ -13,9 +13,14 @@ import br.ufal.ic.p2.bikeshare.modelo.usuario.Usuario;
 import br.ufal.ic.p2.bikeshare.modelo.usuario.UsuarioPessoaFisica;
 import br.ufal.ic.p2.bikeshare.modelo.usuario.UsuarioPessoaJuridica;
 import br.ufal.ic.p2.bikeshare.repositorio.EstadoSistema;
+import br.ufal.ic.p2.bikeshare.repositorio.RepositorioPlanos;
+import br.ufal.ic.p2.bikeshare.repositorio.RepositorioUsuarios;
+import br.ufal.ic.p2.bikeshare.servico.atributo.AtributosUsuario;
 import br.ufal.ic.p2.bikeshare.sistema.ExecutorDeComandos;
 
 import java.math.BigDecimal;
+import java.util.Map;
+import java.util.Optional;
 
 /**
  * Casos de uso de usuário (US1 a US4): cadastro, consulta, alteração e remoção.
@@ -25,8 +30,17 @@ import java.math.BigDecimal;
  * passa pelo {@link ExecutorDeComandos}, que desfaz o comando se ele falhar.
  */
 public class ServicoUsuarios {
-    private final EstadoSistema estado;
+    private final RepositorioUsuarios usuarios;
+    private final RepositorioPlanos planos;
     private final ExecutorDeComandos executor;
+    /** Atributos alteráveis por {@code alterarUsuario} com um único valor, e como alterar cada um. */
+    private final Map<String, Alteracao> alteracoes;
+
+    /** Alteração de um atributo do usuário a partir do valor em texto do comando. */
+    @FunctionalInterface
+    private interface Alteracao {
+        void aplicar(Usuario usuario, String valor) throws BikeshareException;
+    }
 
     /** Como montar o usuário do tipo certo depois que id, plano e mensalidade já foram resolvidos. */
     @FunctionalInterface
@@ -35,8 +49,16 @@ public class ServicoUsuarios {
     }
 
     public ServicoUsuarios(EstadoSistema estado, ExecutorDeComandos executor) {
-        this.estado = estado;
+        this.usuarios = estado.getUsuarios();
+        this.planos = estado.getPlanos();
         this.executor = executor;
+        this.alteracoes = Map.of(
+                "nome", Usuario::alterarNome,
+                "email", this::alterarEmail,
+                "senha", Usuario::alterarSenha,
+                "plano", this::alterarPlano,
+                "saldo", Usuario::recarregarSaldo,
+                "metodoPagamento", Usuario::escolherMetodoPagamento);
     }
 
     /** Cadastra um usuário pessoa física; {@code nomePlano == null} quando o comando não informa plano. */
@@ -63,8 +85,8 @@ public class ServicoUsuarios {
             validarTipo(tipoInformado, tipoEsperado);
             Plano plano = planoInformado(nomePlano);
             BigDecimal valorMensal = mensalidadeInformada(plano, nomePlano, mensalidade);
-            Usuario usuario = novoUsuario.criar(estado.novoIdUsuario(), plano, valorMensal);
-            estado.adicionar(usuario);
+            Usuario usuario = novoUsuario.criar(usuarios.novoId(), plano, valorMensal);
+            usuarios.adicionar(usuario);
             return usuario.getId();
         });
     }
@@ -76,7 +98,7 @@ public class ServicoUsuarios {
     }
 
     private Plano planoInformado(String nomePlano) throws BikeshareException {
-        return estado.buscarPlano(nomePlano == null ? EstadoSistema.PLANO_AVULSO : nomePlano);
+        return planos.buscar(nomePlano == null ? RepositorioPlanos.AVULSO : nomePlano);
     }
 
     private static BigDecimal mensalidadeInformada(Plano plano, String nomePlano, String mensalidade)
@@ -86,35 +108,27 @@ public class ServicoUsuarios {
 
     /** Recusa um email já usado por outro usuário (sem diferenciar maiúsculas de minúsculas). */
     private void validarEmailLivre(String email, Usuario dono) throws EmailJaCadastradoException {
-        Usuario atual = estado.procurarUsuarioPorEmail(email);
-        if (atual != null && atual != dono) {
+        Optional<Usuario> atual = usuarios.procurarPorEmail(email);
+        if (atual.isPresent() && atual.get() != dono) {
             throw new EmailJaCadastradoException();
         }
     }
 
     public String getAtributo(String idUsuario, String atributo) throws BikeshareException {
-        return estado.buscarUsuario(idUsuario).getAtributo(atributo);
+        return AtributosUsuario.ler(usuarios.buscar(idUsuario), atributo);
     }
 
     public String getPorEmail(String email) throws BikeshareException {
         Validador.obrigatorio(email, EmailNuloException::new);
-        Usuario usuario = estado.procurarUsuarioPorEmail(email);
-        return Validador.presente(usuario, UsuarioNaoExisteException::new).getId();
+        return usuarios.procurarPorEmail(email).orElseThrow(UsuarioNaoExisteException::new).getId();
     }
 
     /** Altera nome, email, senha ou plano, recarrega saldo, ou escolhe saldo pré-carregado. */
     public void alterar(String idUsuario, String atributo, String valor) throws BikeshareException {
         executor.executar(() -> {
-            Usuario usuario = estado.buscarUsuario(idUsuario);
-            switch (atributo) {
-                case "nome" -> usuario.alterarNome(valor);
-                case "email" -> alterarEmail(usuario, valor);
-                case "senha" -> usuario.alterarSenha(valor);
-                case "plano" -> usuario.alterarPlano(estado.buscarPlano(valor));
-                case "saldo" -> usuario.recarregarSaldo(valor);
-                case "metodoPagamento" -> usuario.escolherMetodoPagamento(valor);
-                default -> throw new AtributoNaoAlteravelException();
-            }
+            Usuario usuario = usuarios.buscar(idUsuario);
+            Alteracao alteracao = atributo == null ? null : alteracoes.get(atributo);
+            Validador.presente(alteracao, AtributoNaoAlteravelException::new).aplicar(usuario, valor);
         });
     }
 
@@ -123,11 +137,15 @@ public class ServicoUsuarios {
         usuario.alterarEmail(email);
     }
 
+    private void alterarPlano(Usuario usuario, String nomePlano) throws BikeshareException {
+        usuario.alterarPlano(planos.buscar(nomePlano));
+    }
+
     /** Altera o método de pagamento com dados extras (pix: chave; cartão: número e validade). */
     public void alterarMetodoPagamento(String idUsuario, String atributo, String metodo, String... dados)
             throws BikeshareException {
         executor.executar(() -> {
-            Usuario usuario = estado.buscarUsuario(idUsuario);
+            Usuario usuario = usuarios.buscar(idUsuario);
             if (!"metodoPagamento".equals(atributo)) {
                 throw new AtributoNaoAlteravelException();
             }
@@ -138,11 +156,11 @@ public class ServicoUsuarios {
     /** Remove o usuário, desde que ele não tenha aluguel em andamento. */
     public void remover(String idUsuario) throws BikeshareException {
         executor.executar(() -> {
-            Usuario usuario = estado.buscarUsuario(idUsuario);
+            Usuario usuario = usuarios.buscar(idUsuario);
             if (usuario.temAluguelEmAndamento()) {
                 throw new RemocaoUsuarioComAluguelException();
             }
-            estado.remover(usuario);
+            usuarios.remover(usuario);
         });
     }
 }

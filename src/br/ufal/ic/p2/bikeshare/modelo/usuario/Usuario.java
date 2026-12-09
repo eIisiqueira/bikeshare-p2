@@ -1,6 +1,5 @@
 package br.ufal.ic.p2.bikeshare.modelo.usuario;
 
-import br.ufal.ic.p2.bikeshare.conversao.Formatador;
 import br.ufal.ic.p2.bikeshare.conversao.Validador;
 import br.ufal.ic.p2.bikeshare.excecao.BikeshareException;
 import br.ufal.ic.p2.bikeshare.excecao.aluguel.AluguelNaoEmAndamentoException;
@@ -27,6 +26,7 @@ import java.io.Serializable;
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 /**
  * Usuário do BIKESHARE. Concentra tudo o que pessoa física e jurídica têm em comum
@@ -55,7 +55,7 @@ public abstract class Usuario implements Serializable {
     private EstadoUsuario estado = EstadoUsuario.ATIVO;
     private BigDecimal pendencias = BigDecimal.ZERO;
     private Aluguel aluguelAtivo;
-    private final List<Aluguel> historico = new ArrayList<>();
+    private final ArrayList<Aluguel> historico = new ArrayList<>();
 
     /**
      * Valida, nesta ordem: nome, email (vazio e formato), senha (vazia) e plano/mensalidade.
@@ -75,51 +75,37 @@ public abstract class Usuario implements Serializable {
     /** Token do tipo: {@code pessoaFisica} ou {@code pessoaJuridica}. */
     public abstract String getTipo();
 
-    protected String getCpf() throws BikeshareException {
+    /** @throws UsuarioNaoPessoaFisicaException se o usuário não for pessoa física */
+    public String getCpf() throws BikeshareException {
         throw new UsuarioNaoPessoaFisicaException();
     }
 
-    protected String getCnpj() throws BikeshareException {
+    /** @throws UsuarioNaoPessoaJuridicaException se o usuário não for pessoa jurídica */
+    public String getCnpj() throws BikeshareException {
         throw new UsuarioNaoPessoaJuridicaException();
     }
 
-    protected String getRazaoSocial() throws BikeshareException {
+    /** @throws UsuarioNaoPessoaJuridicaException se o usuário não for pessoa jurídica */
+    public String getRazaoSocial() throws BikeshareException {
         throw new UsuarioNaoPessoaJuridicaException();
     }
 
-    /**
-     * Devolve um atributo já formatado como os testes esperam. Atributos do documento e do
-     * método de pagamento são respondidos pelos objetos responsáveis por eles.
-     *
-     * @throws BikeshareException se o atributo não existe ou não se aplica a este usuário
-     */
-    public String getAtributo(String atributo) throws BikeshareException {
-        return switch (atributo) {
-            case "nome" -> nome;
-            case "email" -> email;
-            case "senha" -> senha;
-            case "tipo" -> getTipo();
-            case "estado" -> estado.toString();
-            case "plano" -> plano.getNome();
-            case "mensalidade" -> Formatador.dinheiro(getMensalidade());
-            case "aluguelAtivo" -> aluguelAtivo == null ? "nenhum" : aluguelAtivo.getId();
-            case "totalPendencias" -> Formatador.dinheiro(pendencias);
-            default -> getAtributoDocumento(atributo);
-        };
-    }
-
-    private String getAtributoDocumento(String atributo) throws BikeshareException {
-        return switch (atributo) {
-            case "cpf" -> getCpf();
-            case "cnpj" -> getCnpj();
-            case "razaoSocial" -> getRazaoSocial();
-            default -> metodoPagamento.getAtributo(atributo);
-        };
-    }
-
-    private BigDecimal getMensalidade() throws PlanoSemMensalidadeException {
+    /** @throws PlanoSemMensalidadeException se o plano do usuário não cobra mensalidade */
+    public BigDecimal getMensalidade() throws PlanoSemMensalidadeException {
         return Validador.presente(mensalidade, PlanoSemMensalidadeException::new);
     }
+
+    /** Corrida em andamento, se houver. */
+    public Optional<Aluguel> getAluguelAtivo() {
+        return Optional.ofNullable(aluguelAtivo);
+    }
+
+    public String getNome() { return nome; }
+    public String getEmail() { return email; }
+    public String getSenha() { return senha; }
+    public EstadoUsuario getEstado() { return estado; }
+    public BigDecimal getPendencias() { return pendencias; }
+    public MetodoPagamento getMetodoPagamento() { return metodoPagamento; }
 
     // ---------------------------------------------------------------- alterações (sempre validadas)
 

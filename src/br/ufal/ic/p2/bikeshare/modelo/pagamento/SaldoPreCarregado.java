@@ -26,7 +26,7 @@ public class SaldoPreCarregado extends MetodoPagamento {
     }
 
     @Override
-    protected BigDecimal getSaldo() {
+    public BigDecimal getSaldo() {
         return saldo;
     }
 

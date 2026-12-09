@@ -7,12 +7,12 @@ import br.ufal.ic.p2.bikeshare.excecao.bicicleta.BicicletaIndisponivelException;
 import br.ufal.ic.p2.bikeshare.excecao.bicicleta.BicicletaJaEstacionadaException;
 import br.ufal.ic.p2.bikeshare.excecao.bicicleta.BicicletaSemBateriaException;
 import br.ufal.ic.p2.bikeshare.excecao.bicicleta.IdBicicletaNuloException;
-import br.ufal.ic.p2.bikeshare.excecao.entrada.AtributoNaoExisteException;
 import br.ufal.ic.p2.bikeshare.excecao.estacao.EstacaoNaoExisteException;
 import br.ufal.ic.p2.bikeshare.modelo.estacao.Estacao;
 
 import java.io.Serializable;
 import java.math.BigDecimal;
+import java.util.Optional;
 
 /**
  * Bicicleta compartilhada. A base define o comportamento da bicicleta convencional;
@@ -37,7 +37,8 @@ public abstract class Bicicleta implements Serializable {
     /** Token do tipo: {@code convencional} ou {@code eletrica}. */
     public abstract String getTipo();
 
-    public String getNivelBateria() throws BicicletaSemBateriaException {
+    /** @throws BicicletaSemBateriaException se a bicicleta não for elétrica */
+    public int getNivelBateria() throws BicicletaSemBateriaException {
         throw new BicicletaSemBateriaException();
     }
 
@@ -56,16 +57,6 @@ public abstract class Bicicleta implements Serializable {
         if (estado != EstadoBicicleta.DISPONIVEL) {
             throw new BicicletaIndisponivelException();
         }
-    }
-
-    public String getAtributo(String atributo) throws BikeshareException {
-        return switch (atributo) {
-            case "tipo" -> getTipo();
-            case "estado" -> estado.toString();
-            case "estacao" -> estacao == null ? "nenhuma" : estacao.getId();
-            case "nivelBateria" -> getNivelBateria();
-            default -> throw new AtributoNaoExisteException();
-        };
     }
 
     /** Sai da estação e passa a estar em uso. Só uma bicicleta disponível pode sair. */
@@ -88,6 +79,11 @@ public abstract class Bicicleta implements Serializable {
         }
         estacao = Validador.presente(destino, EstacaoNaoExisteException::new);
         estado = Validador.presente(novoEstado, BicicletaIndisponivelException::new);
+    }
+
+    /** Estação onde a bicicleta está; vazio enquanto está em uso. */
+    public Optional<Estacao> getEstacao() {
+        return Optional.ofNullable(estacao);
     }
 
     public String getId() { return id; }

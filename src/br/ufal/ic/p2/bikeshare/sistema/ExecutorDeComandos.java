@@ -1,7 +1,7 @@
 package br.ufal.ic.p2.bikeshare.sistema;
 
 import br.ufal.ic.p2.bikeshare.excecao.BikeshareException;
-import br.ufal.ic.p2.bikeshare.persistencia.Persistencia;
+import br.ufal.ic.p2.bikeshare.repositorio.Persistencia;
 import br.ufal.ic.p2.bikeshare.repositorio.EstadoSistema;
 
 /**

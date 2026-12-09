@@ -19,7 +19,7 @@ public class Pix extends MetodoPagamento {
     }
 
     @Override
-    protected String getChavePix() {
+    public String getChavePix() {
         return chave;
     }
 }

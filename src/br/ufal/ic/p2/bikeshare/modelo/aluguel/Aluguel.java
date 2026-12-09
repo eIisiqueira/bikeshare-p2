@@ -1,8 +1,6 @@
 package br.ufal.ic.p2.bikeshare.modelo.aluguel;
 
 import br.ufal.ic.p2.bikeshare.configuracao.Configuracao;
-import br.ufal.ic.p2.bikeshare.conversao.Datas;
-import br.ufal.ic.p2.bikeshare.conversao.Formatador;
 import br.ufal.ic.p2.bikeshare.conversao.Validador;
 import br.ufal.ic.p2.bikeshare.excecao.BikeshareException;
 import br.ufal.ic.p2.bikeshare.excecao.aluguel.AluguelEmAndamentoException;
@@ -10,7 +8,6 @@ import br.ufal.ic.p2.bikeshare.excecao.aluguel.AluguelNaoEmAndamentoException;
 import br.ufal.ic.p2.bikeshare.excecao.aluguel.DevolucaoAntesDaRetiradaException;
 import br.ufal.ic.p2.bikeshare.excecao.aluguel.IdAluguelNuloException;
 import br.ufal.ic.p2.bikeshare.excecao.bicicleta.BicicletaNaoExisteException;
-import br.ufal.ic.p2.bikeshare.excecao.entrada.AtributoNaoExisteException;
 import br.ufal.ic.p2.bikeshare.excecao.entrada.DataNulaException;
 import br.ufal.ic.p2.bikeshare.excecao.estacao.EstacaoNaoExisteException;
 import br.ufal.ic.p2.bikeshare.excecao.usuario.UsuarioNaoExisteException;
@@ -57,7 +54,8 @@ public class Aluguel implements Serializable {
      *   <li>passou do tempo máximo → {@code expirado}: sem tarifa, penalidade automática,
      *       usuário inadimplente e bicicleta em manutenção;</li>
      *   <li>mesma estação dentro da carência → {@code cancelado}, sem cobrança;</li>
-     *   <li>senão → {@code finalizado}, valor calculado pelo plano do usuário e cobrado no método de pagamento.</li>
+     *   <li>senão → {@code finalizado}, valor calculado pelo plano do usuário e cobrado no
+     *       método de pagamento.</li>
      * </ul>
      *
      * @throws BikeshareException aluguel não está em andamento, data anterior à retirada,
@@ -98,24 +96,22 @@ public class Aluguel implements Serializable {
         this.estado = estadoFinal;
     }
 
-    /**
-     * Devolve um atributo formatado. Dados de devolução (fim, destino, valor) só existem
-     * depois que o aluguel sai de "em andamento".
-     */
-    public String getAtributo(String atributo) throws BikeshareException {
-        return switch (atributo) {
-            case "estado" -> estado.toString();
-            case "usuario" -> usuario.getId();
-            case "bicicleta" -> bicicleta.getId();
-            case "estacaoOrigem" -> estacaoOrigem.getId();
-            case "inicio" -> Datas.formatar(inicio);
-            case "fim" -> Datas.formatar(exigirEncerrado().fim);
-            case "estacaoDestino" -> exigirEncerrado().estacaoDestino.getId();
-            case "valorCobrado" -> Formatador.dinheiro(exigirEncerrado().valorCobrado);
-            default -> throw new AtributoNaoExisteException();
-        };
+    /** @throws AluguelEmAndamentoException se a bicicleta ainda não foi devolvida */
+    public LocalDateTime getFim() throws AluguelEmAndamentoException {
+        return exigirEncerrado().fim;
     }
 
+    /** @throws AluguelEmAndamentoException se a bicicleta ainda não foi devolvida */
+    public Estacao getEstacaoDestino() throws AluguelEmAndamentoException {
+        return exigirEncerrado().estacaoDestino;
+    }
+
+    /** @throws AluguelEmAndamentoException se a bicicleta ainda não foi devolvida */
+    public BigDecimal getValorCobrado() throws AluguelEmAndamentoException {
+        return exigirEncerrado().valorCobrado;
+    }
+
+    /** Dados da devolução só existem depois que o aluguel sai de "em andamento". */
     private Aluguel exigirEncerrado() throws AluguelEmAndamentoException {
         if (estado == EstadoAluguel.EM_ANDAMENTO) {
             throw new AluguelEmAndamentoException();
@@ -125,7 +121,8 @@ public class Aluguel implements Serializable {
 
     public String getId() { return id; }
     public EstadoAluguel getEstado() { return estado; }
-    public BigDecimal getValorCobrado() { return valorCobrado; }
+    public Usuario getUsuario() { return usuario; }
+    public Bicicleta getBicicleta() { return bicicleta; }
+    public Estacao getEstacaoOrigem() { return estacaoOrigem; }
     public LocalDateTime getInicio() { return inicio; }
-    public LocalDateTime getFim() { return fim; }
 }

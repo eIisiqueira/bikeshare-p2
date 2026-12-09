@@ -17,7 +17,6 @@ import br.ufal.ic.p2.bikeshare.modelo.bicicleta.EstadoBicicleta;
 
 import java.io.Serializable;
 import java.util.ArrayList;
-import java.util.List;
 
 /**
  * Estação com número fixo de vagas. Sabe responder sobre as próprias vagas e bicicletas:
@@ -32,7 +31,7 @@ public class Estacao implements Serializable {
     private final String endereco;
     private final int capacidade;
     /** Bicicletas fisicamente presentes (disponíveis ou em manutenção). */
-    private final List<Bicicleta> bicicletas = new ArrayList<>();
+    private final ArrayList<Bicicleta> bicicletas = new ArrayList<>();
 
     /**
      * Cria a estação validando, nesta ordem: nome, endereço e capacidade (inteiro positivo).

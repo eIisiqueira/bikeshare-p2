@@ -1,11 +1,10 @@
-package br.ufal.ic.p2.bikeshare.persistencia;
+package br.ufal.ic.p2.bikeshare.repositorio;
 
 import br.ufal.ic.p2.bikeshare.configuracao.Configuracao;
 import br.ufal.ic.p2.bikeshare.excecao.BikeshareException;
 import br.ufal.ic.p2.bikeshare.excecao.sistema.FalhaAoApagarEstadoException;
 import br.ufal.ic.p2.bikeshare.excecao.sistema.FalhaAoCarregarEstadoException;
 import br.ufal.ic.p2.bikeshare.excecao.sistema.FalhaAoSalvarEstadoException;
-import br.ufal.ic.p2.bikeshare.repositorio.EstadoSistema;
 
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;

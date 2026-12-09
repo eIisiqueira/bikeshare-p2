@@ -31,7 +31,7 @@ public class UsuarioPessoaFisica extends Usuario {
     }
 
     @Override
-    protected String getCpf() {
+    public String getCpf() {
         return cpf;
     }
 }

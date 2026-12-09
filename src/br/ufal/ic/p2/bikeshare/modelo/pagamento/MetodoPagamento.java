@@ -1,8 +1,6 @@
 package br.ufal.ic.p2.bikeshare.modelo.pagamento;
 
-import br.ufal.ic.p2.bikeshare.conversao.Formatador;
 import br.ufal.ic.p2.bikeshare.excecao.BikeshareException;
-import br.ufal.ic.p2.bikeshare.excecao.entrada.AtributoNaoExisteException;
 import br.ufal.ic.p2.bikeshare.excecao.pagamento.UsuarioNaoUsaCartaoException;
 import br.ufal.ic.p2.bikeshare.excecao.pagamento.UsuarioNaoUsaPixException;
 import br.ufal.ic.p2.bikeshare.excecao.pagamento.UsuarioNaoUsaSaldoException;
@@ -23,35 +21,23 @@ public abstract class MetodoPagamento implements Serializable {
     /** Token exibido em {@code getAtributoUsuario ... atributo=metodoPagamento}. */
     public abstract String getNome();
 
-    /**
-     * Atributos do usuário que pertencem ao método de pagamento.
-     *
-     * @throws BikeshareException se o atributo não existe ou não se aplica a este método
-     */
-    public String getAtributo(String atributo) throws BikeshareException {
-        return switch (atributo) {
-            case "metodoPagamento" -> getNome();
-            case "numeroCartao" -> getNumeroCartao();
-            case "validadeCartao" -> getValidadeCartao();
-            case "chavePix" -> getChavePix();
-            case "saldo" -> Formatador.dinheiro(getSaldo());
-            default -> throw new AtributoNaoExisteException();
-        };
-    }
-
-    protected String getNumeroCartao() throws BikeshareException {
+    /** Número do cartão; só o cartão responde, os outros métodos recusam. */
+    public String getNumeroCartao() throws BikeshareException {
         throw new UsuarioNaoUsaCartaoException();
     }
 
-    protected String getValidadeCartao() throws BikeshareException {
+    /** Validade do cartão (MM/AAAA); só o cartão responde. */
+    public String getValidadeCartao() throws BikeshareException {
         throw new UsuarioNaoUsaCartaoException();
     }
 
-    protected String getChavePix() throws BikeshareException {
+    /** Chave pix; só o pix responde. */
+    public String getChavePix() throws BikeshareException {
         throw new UsuarioNaoUsaPixException();
     }
 
-    protected BigDecimal getSaldo() throws BikeshareException {
+    /** Saldo disponível; só o saldo pré-carregado responde. */
+    public BigDecimal getSaldo() throws BikeshareException {
         throw new UsuarioNaoUsaSaldoException();
     }
 

@@ -37,12 +37,12 @@ public class UsuarioPessoaJuridica extends Usuario {
     }
 
     @Override
-    protected String getCnpj() {
+    public String getCnpj() {
         return cnpj;
     }
 
     @Override
-    protected String getRazaoSocial() {
+    public String getRazaoSocial() {
         return razaoSocial;
     }
 }

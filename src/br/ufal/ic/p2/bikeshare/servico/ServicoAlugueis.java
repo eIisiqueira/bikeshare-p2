@@ -8,6 +8,11 @@ import br.ufal.ic.p2.bikeshare.modelo.bicicleta.Bicicleta;
 import br.ufal.ic.p2.bikeshare.modelo.estacao.Estacao;
 import br.ufal.ic.p2.bikeshare.modelo.usuario.Usuario;
 import br.ufal.ic.p2.bikeshare.repositorio.EstadoSistema;
+import br.ufal.ic.p2.bikeshare.repositorio.RepositorioAlugueis;
+import br.ufal.ic.p2.bikeshare.repositorio.RepositorioBicicletas;
+import br.ufal.ic.p2.bikeshare.repositorio.RepositorioEstacoes;
+import br.ufal.ic.p2.bikeshare.repositorio.RepositorioUsuarios;
+import br.ufal.ic.p2.bikeshare.servico.atributo.AtributosAluguel;
 import br.ufal.ic.p2.bikeshare.sistema.ExecutorDeComandos;
 
 import java.time.LocalDateTime;
@@ -17,12 +22,18 @@ import java.time.LocalDateTime;
  * Alterações passam pelo {@link ExecutorDeComandos}.
  */
 public class ServicoAlugueis {
-    private final EstadoSistema estado;
+    private final RepositorioUsuarios usuarios;
+    private final RepositorioEstacoes estacoes;
+    private final RepositorioBicicletas bicicletas;
+    private final RepositorioAlugueis alugueis;
     private final ExecutorDeComandos executor;
     private final Configuracao config;
 
     public ServicoAlugueis(EstadoSistema estado, ExecutorDeComandos executor, Configuracao config) {
-        this.estado = estado;
+        this.usuarios = estado.getUsuarios();
+        this.estacoes = estado.getEstacoes();
+        this.bicicletas = estado.getBicicletas();
+        this.alugueis = estado.getAlugueis();
         this.executor = executor;
         this.config = config;
     }
@@ -37,9 +48,9 @@ public class ServicoAlugueis {
     public String retirar(String idUsuario, String idEstacao, String idBicicleta, String data)
             throws BikeshareException {
         return executor.executar(() -> {
-            Usuario usuario = estado.buscarUsuario(idUsuario);
-            Estacao estacao = estado.buscarEstacao(idEstacao);
-            Bicicleta bicicleta = estado.buscarBicicleta(idBicicleta);
+            Usuario usuario = usuarios.buscar(idUsuario);
+            Estacao estacao = estacoes.buscar(idEstacao);
+            Bicicleta bicicleta = bicicletas.buscar(idBicicleta);
             LocalDateTime inicio = Datas.ler(data);
             validarRetirada(usuario, estacao, bicicleta);
             return iniciarAluguel(usuario, estacao, bicicleta, inicio);
@@ -55,24 +66,24 @@ public class ServicoAlugueis {
 
     private String iniciarAluguel(Usuario usuario, Estacao estacao, Bicicleta bicicleta, LocalDateTime inicio)
             throws BikeshareException {
-        Aluguel aluguel = new Aluguel(estado.novoIdAluguel(), usuario, bicicleta, estacao, inicio);
+        Aluguel aluguel = new Aluguel(alugueis.novoId(), usuario, bicicleta, estacao, inicio);
         estacao.liberar(bicicleta);
         bicicleta.retirar();
         usuario.iniciarAluguel(aluguel);
-        estado.adicionar(aluguel);
+        alugueis.adicionar(aluguel);
         return aluguel.getId();
     }
 
     /** Devolve a bicicleta; o cálculo e as regras de fim de corrida ficam em {@link Aluguel#devolver}. */
     public void devolver(String idAluguel, String idEstacao, String data) throws BikeshareException {
         executor.executar(() -> {
-            Aluguel aluguel = estado.buscarAluguel(idAluguel);
-            Estacao destino = estado.buscarEstacao(idEstacao);
+            Aluguel aluguel = alugueis.buscar(idAluguel);
+            Estacao destino = estacoes.buscar(idEstacao);
             aluguel.devolver(destino, Datas.ler(data), config);
         });
     }
 
     public String getAtributoAluguel(String idAluguel, String atributo) throws BikeshareException {
-        return estado.buscarAluguel(idAluguel).getAtributo(atributo);
+        return AtributosAluguel.ler(alugueis.buscar(idAluguel), atributo);
     }
 }

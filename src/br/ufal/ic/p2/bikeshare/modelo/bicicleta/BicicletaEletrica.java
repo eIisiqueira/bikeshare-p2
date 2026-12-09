@@ -33,8 +33,8 @@ public class BicicletaEletrica extends Bicicleta {
     }
 
     @Override
-    public String getNivelBateria() {
-        return String.valueOf(nivelBateria);
+    public int getNivelBateria() {
+        return nivelBateria;
     }
 
     @Override

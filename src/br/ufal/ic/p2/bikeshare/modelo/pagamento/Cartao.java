@@ -33,12 +33,12 @@ public class Cartao extends MetodoPagamento {
     }
 
     @Override
-    protected String getNumeroCartao() {
+    public String getNumeroCartao() {
         return numero;
     }
 
     @Override
-    protected String getValidadeCartao() {
+    public String getValidadeCartao() {
         return validade;
     }
 }

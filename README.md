@@ -96,10 +96,10 @@ Valores negativos ou não numéricos geram erro de configuração ao iniciar.
 |---|---|
 | `Facade` | Ponto de entrada dos testes; só repassa cada chamada ao serviço do assunto |
 | `sistema` | `Bikeshare` (monta o sistema, recarrega o estado, zera e encerra) e `ExecutorDeComandos` (executa cada alteração de forma atômica: se falhar, o estado volta ao anterior) |
-| `repositorio` | `EstadoSistema`: guarda e encontra as entidades e gera os ids |
+| `repositorio` | Um repositório por entidade (guarda, encontra e gera os ids), o `EstadoSistema` que reúne todos e a `Persistencia` (salvar, carregar e copiar o estado com `Serializable`) |
 | `servico` | Casos de uso por assunto: usuários, estações/bicicletas, aluguéis |
+| `servico.atributo` | Tabelas que ligam o nome de cada atributo dos comandos à leitura e formatação do valor |
 | `modelo.*` | Entidades e regras: usuário, pagamento, plano, estação, bicicleta, aluguel |
-| `persistencia` | Salvar, carregar e copiar o estado (`Serializable`) |
 | `configuracao` | Parâmetros de tarifação e limites |
 | `conversao` | Leitura e escrita de datas, números e valores monetários |
 | `excecao.*` | Uma exceção por erro, organizadas por assunto, todas herdando de `BikeshareException` |
