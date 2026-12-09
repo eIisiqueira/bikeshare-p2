@@ -3,13 +3,14 @@ package br.ufal.ic.p2.bikeshare;
 import br.ufal.ic.p2.bikeshare.excecao.BikeshareException;
 import br.ufal.ic.p2.bikeshare.servico.ServicoAlugueis;
 import br.ufal.ic.p2.bikeshare.servico.ServicoEstacoes;
+import br.ufal.ic.p2.bikeshare.servico.ServicoPlanos;
 import br.ufal.ic.p2.bikeshare.servico.ServicoUsuarios;
 import br.ufal.ic.p2.bikeshare.sistema.Bikeshare;
 
 /**
  * Ponto único de entrada do BIKESHARE (RNF BS01), chamado pelos scripts do EasyAccept.
  * <p>
- * Cada método só repassa a chamada para o serviço do assunto (usuários, estações ou aluguéis) ou,
+ * Cada método só repassa a chamada para o serviço do assunto (usuários, estações, aluguéis ou planos) ou,
  * no ciclo de vida, para o {@link Bikeshare}. A Facade não valida, não calcula, não guarda dados
  * e não mexe em arquivos: quem monta o sistema e recarrega o estado é {@link Bikeshare#iniciar()}.
  */
@@ -21,12 +22,14 @@ public class Facade {
     private final ServicoUsuarios usuarios;
     private final ServicoEstacoes estacoes;
     private final ServicoAlugueis alugueis;
+    private final ServicoPlanos planos;
 
     public Facade() throws BikeshareException {
         sistema = Bikeshare.iniciar();
         usuarios = sistema.getUsuarios();
         estacoes = sistema.getEstacoes();
         alugueis = sistema.getAlugueis();
+        planos = sistema.getPlanos();
     }
 
     // =====================================================================
@@ -174,8 +177,9 @@ public class Facade {
     // US11/US12 - Planos e tarifacao / criacao de novos planos
     // =====================================================================
 
-    public String criarPlano(String nome, String franquiaMinutos, String valorMinutoExcedente, String mensalidade) {
-        throw new UnsupportedOperationException(AINDA_NAO_IMPLEMENTADO);
+    public String criarPlano(String nome, String franquiaMinutos, String valorMinutoExcedente, String mensalidade)
+            throws BikeshareException {
+        return planos.criar(nome, franquiaMinutos, valorMinutoExcedente, mensalidade);
     }
 
     // =====================================================================

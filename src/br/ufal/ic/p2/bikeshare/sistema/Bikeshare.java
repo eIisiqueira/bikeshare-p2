@@ -5,6 +5,7 @@ import br.ufal.ic.p2.bikeshare.excecao.BikeshareException;
 import br.ufal.ic.p2.bikeshare.repositorio.Persistencia;
 import br.ufal.ic.p2.bikeshare.repositorio.EstadoSistema;
 import br.ufal.ic.p2.bikeshare.servico.ServicoAlugueis;
+import br.ufal.ic.p2.bikeshare.servico.ServicoPlanos;
 import br.ufal.ic.p2.bikeshare.servico.ServicoEstacoes;
 import br.ufal.ic.p2.bikeshare.servico.ServicoUsuarios;
 
@@ -22,6 +23,7 @@ public class Bikeshare {
     private final ServicoUsuarios usuarios;
     private final ServicoEstacoes estacoes;
     private final ServicoAlugueis alugueis;
+    private final ServicoPlanos planos;
 
     private Bikeshare(Configuracao config, Persistencia persistencia, EstadoSistema estado) {
         this.config = config;
@@ -31,6 +33,7 @@ public class Bikeshare {
         this.usuarios = new ServicoUsuarios(estado, executor);
         this.estacoes = new ServicoEstacoes(estado, executor, config);
         this.alugueis = new ServicoAlugueis(estado, executor, config);
+        this.planos = new ServicoPlanos(estado, executor);
     }
 
     /**
@@ -50,6 +53,7 @@ public class Bikeshare {
     public ServicoUsuarios getUsuarios() { return usuarios; }
     public ServicoEstacoes getEstacoes() { return estacoes; }
     public ServicoAlugueis getAlugueis() { return alugueis; }
+    public ServicoPlanos getPlanos() { return planos; }
 
     /** Descarta todo o estado (memória e arquivo salvo) e recomeça os contadores de id. */
     public void zerar() throws BikeshareException {
