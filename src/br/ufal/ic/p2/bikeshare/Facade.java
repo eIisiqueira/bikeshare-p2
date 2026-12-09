@@ -16,8 +16,6 @@ import br.ufal.ic.p2.bikeshare.sistema.Bikeshare;
  */
 public class Facade {
 
-    private static final String AINDA_NAO_IMPLEMENTADO = "Ainda não implementado.";
-
     private final Bikeshare sistema;
     private final ServicoUsuarios usuarios;
     private final ServicoEstacoes estacoes;
@@ -214,12 +212,12 @@ public class Facade {
     // US16 - Undo/redo
     // =====================================================================
 
-    public void undo() {
-        throw new UnsupportedOperationException(AINDA_NAO_IMPLEMENTADO);
+    public void undo() throws BikeshareException {
+        sistema.desfazer();
     }
 
-    public void redo() {
-        throw new UnsupportedOperationException(AINDA_NAO_IMPLEMENTADO);
+    public void redo() throws BikeshareException {
+        sistema.refazer();
     }
 
     // =====================================================================

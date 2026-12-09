@@ -24,12 +24,14 @@ public class Bikeshare {
     private final ServicoEstacoes estacoes;
     private final ServicoAlugueis alugueis;
     private final ServicoPlanos planos;
+    private final ExecutorDeComandos executor;
+    private final HistoricoDeComandos historico = new HistoricoDeComandos();
 
     private Bikeshare(Configuracao config, Persistencia persistencia, EstadoSistema estado) {
         this.config = config;
         this.persistencia = persistencia;
         this.estado = estado;
-        ExecutorDeComandos executor = new ExecutorDeComandos(estado);
+        this.executor = new ExecutorDeComandos(estado, historico);
         this.usuarios = new ServicoUsuarios(estado, executor);
         this.estacoes = new ServicoEstacoes(estado, executor, config);
         this.alugueis = new ServicoAlugueis(estado, executor, config);
@@ -55,10 +57,25 @@ public class Bikeshare {
     public ServicoAlugueis getAlugueis() { return alugueis; }
     public ServicoPlanos getPlanos() { return planos; }
 
-    /** Descarta todo o estado (memória e arquivo salvo) e recomeça os contadores de id. */
+    /**
+     * Descarta todo o estado (memória e arquivo salvo) e recomeça os contadores de id.
+     * Passa pelo executor como qualquer comando, então também pode ser desfeito.
+     */
     public void zerar() throws BikeshareException {
-        estado.restaurar(new EstadoSistema(config));
-        persistencia.apagar();
+        executor.executar(() -> {
+            estado.restaurar(new EstadoSistema(config));
+            persistencia.apagar();
+        });
+    }
+
+    /** Desfaz o último comando que alterou o estado (US16). */
+    public void desfazer() throws BikeshareException {
+        historico.desfazer(estado);
+    }
+
+    /** Refaz o último comando desfeito (US16). */
+    public void refazer() throws BikeshareException {
+        historico.refazer(estado);
     }
 
     /** Salva o estado atual em disco para a próxima execução. */
