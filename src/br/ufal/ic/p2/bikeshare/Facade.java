@@ -158,12 +158,12 @@ public class Facade {
     // US10 - Consulta de historico de alugueis
     // =====================================================================
 
-    public String getHistoricoAlugueis(String usuario) {
-        throw new UnsupportedOperationException(AINDA_NAO_IMPLEMENTADO);
+    public String getHistoricoAlugueis(String usuario) throws BikeshareException {
+        return usuarios.getHistoricoAlugueis(usuario);
     }
 
-    public String getHistoricoAlugueis(String usuario, String atributo) {
-        throw new UnsupportedOperationException(AINDA_NAO_IMPLEMENTADO);
+    public String getHistoricoAlugueis(String usuario, String atributo) throws BikeshareException {
+        return usuarios.getHistoricoAlugueis(usuario, atributo);
     }
 
     public String getAtributoAluguel(String aluguel, String atributo) throws BikeshareException {

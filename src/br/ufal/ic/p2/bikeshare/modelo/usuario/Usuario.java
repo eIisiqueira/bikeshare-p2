@@ -25,7 +25,6 @@ import br.ufal.ic.p2.bikeshare.modelo.plano.Plano;
 import java.io.Serializable;
 import java.math.BigDecimal;
 import java.util.ArrayList;
-import java.util.List;
 import java.util.Optional;
 
 /**
@@ -219,8 +218,13 @@ public abstract class Usuario implements Serializable {
     public String getId() { return id; }
     public Plano getPlano() { return plano; }
 
-    /** Cópia somente leitura do histórico: quem chama não consegue alterá-lo. */
-    public List<Aluguel> getHistorico() {
-        return List.copyOf(historico);
+    /** Quantas corridas o usuário já iniciou, em qualquer estado (inclusive canceladas e expiradas). */
+    public int getQuantidadeDeAlugueis() {
+        return historico.size();
+    }
+
+    /** Soma do que foi pago em todas as corridas; canceladas, expiradas e em andamento contam zero. */
+    public BigDecimal getTotalGasto() {
+        return historico.stream().map(Aluguel::getValorPago).reduce(BigDecimal.ZERO, BigDecimal::add);
     }
 }

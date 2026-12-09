@@ -15,6 +15,7 @@ import br.ufal.ic.p2.bikeshare.modelo.usuario.UsuarioPessoaJuridica;
 import br.ufal.ic.p2.bikeshare.repositorio.EstadoSistema;
 import br.ufal.ic.p2.bikeshare.repositorio.RepositorioPlanos;
 import br.ufal.ic.p2.bikeshare.repositorio.RepositorioUsuarios;
+import br.ufal.ic.p2.bikeshare.servico.atributo.AtributosHistorico;
 import br.ufal.ic.p2.bikeshare.servico.atributo.AtributosUsuario;
 import br.ufal.ic.p2.bikeshare.sistema.ExecutorDeComandos;
 
@@ -116,6 +117,16 @@ public class ServicoUsuarios {
 
     public String getAtributo(String idUsuario, String atributo) throws BikeshareException {
         return AtributosUsuario.ler(usuarios.buscar(idUsuario), atributo);
+    }
+
+    /** Quantidade de corridas do usuário (o resumo padrão do histórico). */
+    public String getHistoricoAlugueis(String idUsuario) throws BikeshareException {
+        return getHistoricoAlugueis(idUsuario, AtributosHistorico.PADRAO);
+    }
+
+    /** Resumo do histórico de aluguéis do usuário: quantidade de corridas ou total gasto. */
+    public String getHistoricoAlugueis(String idUsuario, String atributo) throws BikeshareException {
+        return AtributosHistorico.ler(usuarios.buscar(idUsuario), atributo);
     }
 
     public String getPorEmail(String email) throws BikeshareException {

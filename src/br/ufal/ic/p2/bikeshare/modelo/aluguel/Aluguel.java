@@ -115,6 +115,14 @@ public class Aluguel implements Serializable {
         return this;
     }
 
+    /**
+     * Valor efetivamente pago por esta corrida: zero enquanto ela está em andamento e nas
+     * canceladas e expiradas. Diferente de {@link #getValorCobrado()}, nunca recusa a consulta.
+     */
+    public BigDecimal getValorPago() {
+        return valorCobrado;
+    }
+
     public String getId() { return id; }
     public EstadoAluguel getEstado() { return estado; }
     public Usuario getUsuario() { return usuario; }
