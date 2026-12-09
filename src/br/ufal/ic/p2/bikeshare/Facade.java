@@ -206,8 +206,8 @@ public class Facade {
     // US15 - Relatorios
     // =====================================================================
 
-    public String getTotalFaturado(String dataInicial, String dataFinal) {
-        throw new UnsupportedOperationException(AINDA_NAO_IMPLEMENTADO);
+    public String getTotalFaturado(String dataInicial, String dataFinal) throws BikeshareException {
+        return alugueis.getTotalFaturado(dataInicial, dataFinal);
     }
 
     // =====================================================================

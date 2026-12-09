@@ -2,7 +2,9 @@ package br.ufal.ic.p2.bikeshare.servico;
 
 import br.ufal.ic.p2.bikeshare.configuracao.Configuracao;
 import br.ufal.ic.p2.bikeshare.conversao.Datas;
+import br.ufal.ic.p2.bikeshare.conversao.Formatador;
 import br.ufal.ic.p2.bikeshare.excecao.BikeshareException;
+import br.ufal.ic.p2.bikeshare.excecao.entrada.DataFinalAnteriorAInicialException;
 import br.ufal.ic.p2.bikeshare.modelo.aluguel.Aluguel;
 import br.ufal.ic.p2.bikeshare.modelo.bicicleta.Bicicleta;
 import br.ufal.ic.p2.bikeshare.modelo.estacao.Estacao;
@@ -15,6 +17,8 @@ import br.ufal.ic.p2.bikeshare.repositorio.RepositorioUsuarios;
 import br.ufal.ic.p2.bikeshare.servico.atributo.AtributosAluguel;
 import br.ufal.ic.p2.bikeshare.sistema.ExecutorDeComandos;
 
+import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 
 /**
@@ -85,5 +89,23 @@ public class ServicoAlugueis {
 
     public String getAtributoAluguel(String idAluguel, String atributo) throws BikeshareException {
         return AtributosAluguel.ler(alugueis.buscar(idAluguel), atributo);
+    }
+
+    /**
+     * Relatório de faturamento (US15): soma do que foi cobrado nas devoluções entre os dois
+     * dias, incluídos. A data inicial é validada antes da final.
+     *
+     * @throws BikeshareException data vazia ou inválida, ou data final anterior à inicial
+     */
+    public String getTotalFaturado(String dataInicial, String dataFinal) throws BikeshareException {
+        LocalDate primeiroDia = Datas.lerDia(dataInicial);
+        LocalDate ultimoDia = Datas.lerDia(dataFinal);
+        if (ultimoDia.isBefore(primeiroDia)) {
+            throw new DataFinalAnteriorAInicialException();
+        }
+        BigDecimal total = alugueis.listar().stream()
+                .map(aluguel -> aluguel.faturadoEntre(primeiroDia, ultimoDia))
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
+        return Formatador.dinheiro(total);
     }
 }

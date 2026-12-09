@@ -19,6 +19,7 @@ import br.ufal.ic.p2.bikeshare.modelo.usuario.Usuario;
 import java.io.Serializable;
 import java.math.BigDecimal;
 import java.time.Duration;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 
 /**
@@ -122,6 +123,19 @@ public class Aluguel implements Serializable {
      */
     public BigDecimal getValorPago() {
         return valorCobrado;
+    }
+
+    /**
+     * Quanto esta corrida faturou no período, contado pelo dia da devolução (quando a cobrança
+     * acontece), com os dois extremos incluídos. Corrida ainda não devolvida não faturou nada.
+     */
+    public BigDecimal faturadoEntre(LocalDate primeiroDia, LocalDate ultimoDia) {
+        if (fim == null) {
+            return BigDecimal.ZERO;
+        }
+        LocalDate diaDaDevolucao = fim.toLocalDate();
+        boolean noPeriodo = !diaDaDevolucao.isBefore(primeiroDia) && !diaDaDevolucao.isAfter(ultimoDia);
+        return noPeriodo ? valorCobrado : BigDecimal.ZERO;
     }
 
     public String getId() { return id; }
