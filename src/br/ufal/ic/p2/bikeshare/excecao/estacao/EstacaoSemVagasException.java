@@ -1,8 +1,7 @@
 package br.ufal.ic.p2.bikeshare.excecao.estacao;
 
-import br.ufal.ic.p2.bikeshare.excecao.BikeshareException;
-
-public class EstacaoSemVagasException extends BikeshareException {
+/** Falta de vaga no cadastro de uma bicicleta nova na estação. */
+public class EstacaoSemVagasException extends FaltaDeVagaException {
     private static final long serialVersionUID = 1L;
 
     public EstacaoSemVagasException() {

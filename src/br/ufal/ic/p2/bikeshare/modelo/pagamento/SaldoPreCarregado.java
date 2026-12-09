@@ -11,7 +11,7 @@ import br.ufal.ic.p2.bikeshare.excecao.pagamento.SaldoInsuficienteException;
 import java.math.BigDecimal;
 
 /**
- * Carteira de saldo pré-carregado. O usuário recarrega; cada corrida é debitada na devolução.
+ * Saldo pré-carregado. O usuário recarrega; cada corrida é debitada na devolução.
  * Sem saldo positivo não é possível retirar, e uma cobrança maior que o saldo é recusada.
  * O saldo nunca fica negativo.
  */

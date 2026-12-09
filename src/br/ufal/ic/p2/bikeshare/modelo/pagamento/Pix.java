@@ -10,7 +10,7 @@ public class Pix extends MetodoPagamento {
     private final String chave;
 
     public Pix(String chave) throws ChavePixNulaException {
-        this.chave = Validador.obrigatorio(chave, ChavePixNulaException::new);
+        this.chave = Validador.obrigatorio(chave, ChavePixNulaException::new).trim();
     }
 
     @Override

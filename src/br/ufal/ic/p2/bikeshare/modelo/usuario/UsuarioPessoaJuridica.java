@@ -26,8 +26,7 @@ public class UsuarioPessoaJuridica extends Usuario {
                                  BigDecimal mensalidade, String cnpj, String razaoSocial) throws BikeshareException {
         super(id, nome, email, senha, plano, mensalidade);
         Validador.obrigatorio(cnpj, CnpjNuloException::new);
-        Validador.formato(cnpj, FORMATO_CNPJ, CnpjInvalidoException::new);
-        this.cnpj = cnpj;
+        this.cnpj = Validador.formato(cnpj, FORMATO_CNPJ, CnpjInvalidoException::new);
         this.razaoSocial = Validador.obrigatorio(razaoSocial, RazaoSocialNulaException::new);
     }
 

@@ -11,20 +11,20 @@ import br.ufal.ic.p2.bikeshare.excecao.pagamento.MetodoPagamentoInvalidoExceptio
 public enum TipoMetodoPagamento {
     CARTAO("cartao", 2) {
         @Override
-        MetodoPagamento criar(SaldoPreCarregado carteira, String[] dados) throws BikeshareException {
+        MetodoPagamento criar(SaldoPreCarregado saldoPreCarregado, String[] dados) throws BikeshareException {
             return new Cartao(dados[0], dados[1]);
         }
     },
     PIX("pix", 1) {
         @Override
-        MetodoPagamento criar(SaldoPreCarregado carteira, String[] dados) throws BikeshareException {
+        MetodoPagamento criar(SaldoPreCarregado saldoPreCarregado, String[] dados) throws BikeshareException {
             return new Pix(dados[0]);
         }
     },
     SALDO_PRE_CARREGADO("saldoPreCarregado", 0) {
         @Override
-        MetodoPagamento criar(SaldoPreCarregado carteira, String[] dados) {
-            return carteira; // reaproveita o saldo que o usuário já tinha
+        MetodoPagamento criar(SaldoPreCarregado saldoPreCarregado, String[] dados) {
+            return saldoPreCarregado; // reaproveita o saldo que o usuário já tinha
         }
     };
 
@@ -36,20 +36,20 @@ public enum TipoMetodoPagamento {
         this.quantidadeDeDados = quantidadeDeDados;
     }
 
-    abstract MetodoPagamento criar(SaldoPreCarregado carteira, String[] dados) throws BikeshareException;
+    abstract MetodoPagamento criar(SaldoPreCarregado saldoPreCarregado, String[] dados) throws BikeshareException;
 
     /**
      * Cria o método de pagamento indicado pelo token.
      *
-     * @param carteira carteira de saldo do usuário, usada se o token for saldo pré-carregado
+     * @param saldoPreCarregado saldo do usuário, reaproveitado se o token for saldo pré-carregado
      * @param dados    dados extras do comando (cartão: número e validade; pix: chave; saldo: nenhum)
      * @throws BikeshareException token inexistente, quantidade errada de dados ou dados inválidos
      */
-    public static MetodoPagamento criar(String token, SaldoPreCarregado carteira, String... dados)
+    public static MetodoPagamento criar(String token, SaldoPreCarregado saldoPreCarregado, String... dados)
             throws BikeshareException {
         for (TipoMetodoPagamento tipo : values()) {
             if (tipo.token.equals(token) && tipo.quantidadeDeDados == dados.length) {
-                return tipo.criar(carteira, dados);
+                return tipo.criar(saldoPreCarregado, dados);
             }
         }
         throw new MetodoPagamentoInvalidoException();

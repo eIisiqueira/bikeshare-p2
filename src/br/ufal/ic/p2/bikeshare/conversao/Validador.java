@@ -30,12 +30,19 @@ public final class Validador {
         return valor;
     }
 
-    /** Lança o erro informado se o texto (já não vazio) não seguir o formato da expressão regular. */
-    public static <E extends BikeshareException> void formato(String valor, String regex, Supplier<E> seInvalido)
+    /**
+     * Confere o formato de um texto (já não vazio) com a expressão regular, ignorando espaços
+     * nas pontas.
+     *
+     * @return o texto sem os espaços das pontas, que é o valor a ser guardado
+     */
+    public static <E extends BikeshareException> String formato(String valor, String regex, Supplier<E> seInvalido)
             throws E {
-        if (!valor.trim().matches(regex)) {
+        String limpo = valor.trim();
+        if (!limpo.matches(regex)) {
             throw seInvalido.get();
         }
+        return limpo;
     }
 
     /** Converte para inteiro (só dígitos, sem decimais). */

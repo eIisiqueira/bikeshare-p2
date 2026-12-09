@@ -49,8 +49,11 @@ public abstract class Usuario implements Serializable {
     /** Mensalidade contratada; {@code null} se o plano não tem mensalidade. */
     private BigDecimal mensalidade;
     private MetodoPagamento metodoPagamento = new SemMetodoPagamento();
-    /** Carteira guardada mesmo quando o usuário troca para outro método, para não perder o saldo. */
-    private final SaldoPreCarregado carteira = new SaldoPreCarregado();
+    /**
+     * Saldo pré-carregado do usuário. Fica guardado mesmo quando ele troca para outro método,
+     * para não perder o saldo (US3); volta a ser o método de pagamento se ele o escolher de novo.
+     */
+    private final SaldoPreCarregado saldoPreCarregado = new SaldoPreCarregado();
     private EstadoUsuario estado = EstadoUsuario.ATIVO;
     private BigDecimal pendencias = BigDecimal.ZERO;
     private Aluguel aluguelAtivo;
@@ -114,8 +117,7 @@ public abstract class Usuario implements Serializable {
 
     public final void alterarEmail(String novoEmail) throws BikeshareException {
         Validador.obrigatorio(novoEmail, EmailNuloException::new);
-        Validador.formato(novoEmail, FORMATO_EMAIL, EmailInvalidoException::new);
-        this.email = novoEmail;
+        this.email = Validador.formato(novoEmail, FORMATO_EMAIL, EmailInvalidoException::new);
     }
 
     /** A senha só precisa não ser vazia: os testes aceitam senhas curtas (ex.: "x9" na US3). */
@@ -144,7 +146,7 @@ public abstract class Usuario implements Serializable {
      * @throws BikeshareException método inexistente, quantidade errada de dados ou dados inválidos
      */
     public void escolherMetodoPagamento(String metodo, String... dados) throws BikeshareException {
-        this.metodoPagamento = TipoMetodoPagamento.criar(metodo, carteira, dados);
+        this.metodoPagamento = TipoMetodoPagamento.criar(metodo, saldoPreCarregado, dados);
     }
 
     /** Recarrega o saldo; só funciona se o método atual for saldo pré-carregado. */

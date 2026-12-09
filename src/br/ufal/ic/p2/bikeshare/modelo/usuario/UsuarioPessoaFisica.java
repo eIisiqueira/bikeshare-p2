@@ -21,8 +21,7 @@ public class UsuarioPessoaFisica extends Usuario {
                                Plano plano, BigDecimal mensalidade, String cpf) throws BikeshareException {
         super(id, nome, email, senha, plano, mensalidade);
         Validador.obrigatorio(cpf, CpfNuloException::new);
-        Validador.formato(cpf, FORMATO_CPF, CpfInvalidoException::new);
-        this.cpf = cpf;
+        this.cpf = Validador.formato(cpf, FORMATO_CPF, CpfInvalidoException::new);
     }
 
     @Override

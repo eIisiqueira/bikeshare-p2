@@ -20,11 +20,9 @@ public class Cartao extends MetodoPagamento {
     /** @throws BikeshareException número ou validade vazios ou fora do formato */
     public Cartao(String numero, String validade) throws BikeshareException {
         Validador.obrigatorio(numero, NumeroCartaoNuloException::new);
-        Validador.formato(numero, FORMATO_NUMERO, NumeroCartaoInvalidoException::new);
+        this.numero = Validador.formato(numero, FORMATO_NUMERO, NumeroCartaoInvalidoException::new);
         Validador.obrigatorio(validade, ValidadeCartaoNulaException::new);
-        Validador.formato(validade, FORMATO_VALIDADE, ValidadeCartaoInvalidaException::new);
-        this.numero = numero;
-        this.validade = validade;
+        this.validade = Validador.formato(validade, FORMATO_VALIDADE, ValidadeCartaoInvalidaException::new);
     }
 
     @Override
