@@ -12,7 +12,6 @@ import br.ufal.ic.p2.bikeshare.excecao.usuario.EmailNuloException;
 import br.ufal.ic.p2.bikeshare.excecao.usuario.IdUsuarioNuloException;
 import br.ufal.ic.p2.bikeshare.excecao.usuario.SenhaNulaException;
 import br.ufal.ic.p2.bikeshare.excecao.usuario.UsuarioComAluguelEmAndamentoException;
-import br.ufal.ic.p2.bikeshare.excecao.usuario.UsuarioInadimplenteException;
 import br.ufal.ic.p2.bikeshare.excecao.usuario.UsuarioNaoPessoaFisicaException;
 import br.ufal.ic.p2.bikeshare.excecao.usuario.UsuarioNaoPessoaJuridicaException;
 import br.ufal.ic.p2.bikeshare.modelo.aluguel.Aluguel;
@@ -134,7 +133,7 @@ public abstract class Usuario implements Serializable {
             return;
         }
         plano = novo;
-        mensalidade = novo.getMensalidadePadrao();
+        mensalidade = novo.getMensalidadePadrao().orElse(null);
     }
 
     /**
@@ -164,9 +163,7 @@ public abstract class Usuario implements Serializable {
      * em andamento, e o método de pagamento precisa permitir a retirada.
      */
     public void validarInicioDeAluguel() throws BikeshareException {
-        if (estado == EstadoUsuario.INADIMPLENTE) {
-            throw new UsuarioInadimplenteException();
-        }
+        estado.validarNovoAluguel();
         if (temAluguelEmAndamento()) {
             throw new UsuarioComAluguelEmAndamentoException();
         }

@@ -37,9 +37,10 @@ public class BicicletaEletrica extends Bicicleta {
         return nivelBateria;
     }
 
+    /** Adicional da elétrica: cobrado em todos os minutos, mesmo dentro da franquia do plano. */
     @Override
-    public BigDecimal adicionalPorMinuto(Configuracao config) {
-        return config.getAdicionalMinutoEletrica();
+    public BigDecimal calcularAdicional(long minutos, Configuracao config) {
+        return config.getAdicionalMinutoEletrica().multiply(BigDecimal.valueOf(minutos));
     }
 
     @Override

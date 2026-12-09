@@ -4,7 +4,6 @@ import br.ufal.ic.p2.bikeshare.configuracao.Configuracao;
 import br.ufal.ic.p2.bikeshare.conversao.Validador;
 import br.ufal.ic.p2.bikeshare.excecao.BikeshareException;
 import br.ufal.ic.p2.bikeshare.excecao.aluguel.AluguelEmAndamentoException;
-import br.ufal.ic.p2.bikeshare.excecao.aluguel.AluguelNaoEmAndamentoException;
 import br.ufal.ic.p2.bikeshare.excecao.aluguel.DevolucaoAntesDaRetiradaException;
 import br.ufal.ic.p2.bikeshare.excecao.aluguel.IdAluguelNuloException;
 import br.ufal.ic.p2.bikeshare.excecao.bicicleta.BicicletaNaoExisteException;
@@ -70,16 +69,15 @@ public class Aluguel implements Serializable {
         } else if (destino == estacaoOrigem && minutos <= config.getCarenciaMinutos()) {
             encerrar(destino, dataFim, EstadoAluguel.CANCELADO, EstadoBicicleta.DISPONIVEL, BigDecimal.ZERO);
         } else {
-            BigDecimal valor = usuario.getPlano().calcularValor(minutos, bicicleta.adicionalPorMinuto(config));
+            BigDecimal valor = usuario.getPlano().calcularTarifa(minutos)
+                    .add(bicicleta.calcularAdicional(minutos, config));
             usuario.cobrar(valor);
             encerrar(destino, dataFim, EstadoAluguel.FINALIZADO, EstadoBicicleta.DISPONIVEL, valor);
         }
     }
 
     private void validarDevolucao(Estacao destino, LocalDateTime dataFim) throws BikeshareException {
-        if (estado != EstadoAluguel.EM_ANDAMENTO) {
-            throw new AluguelNaoEmAndamentoException();
-        }
+        estado.validarDevolucao();
         if (dataFim.isBefore(inicio)) {
             throw new DevolucaoAntesDaRetiradaException();
         }
@@ -113,9 +111,7 @@ public class Aluguel implements Serializable {
 
     /** Dados da devolução só existem depois que o aluguel sai de "em andamento". */
     private Aluguel exigirEncerrado() throws AluguelEmAndamentoException {
-        if (estado == EstadoAluguel.EM_ANDAMENTO) {
-            throw new AluguelEmAndamentoException();
-        }
+        estado.validarDadosDeDevolucao();
         return this;
     }
 

@@ -24,8 +24,8 @@ public final class EstadoSistema implements Serializable {
 
     /** Estado inicial: vazio, só com os planos avulso e assinante. */
     public EstadoSistema(Configuracao config) throws BikeshareException {
-        planos.adicionar(new Plano(RepositorioPlanos.AVULSO, 0, config.getTarifaMinutoAvulso(), null));
-        planos.adicionar(new Plano(RepositorioPlanos.ASSINANTE, config.getFranquiaAssinante(),
+        planos.adicionar(Plano.semMensalidade(RepositorioPlanos.AVULSO, 0, config.getTarifaMinutoAvulso()));
+        planos.adicionar(Plano.comMensalidade(RepositorioPlanos.ASSINANTE, config.getFranquiaAssinante(),
                 config.getExcedenteAssinante(), config.getMensalidadePadraoAssinante()));
     }
 

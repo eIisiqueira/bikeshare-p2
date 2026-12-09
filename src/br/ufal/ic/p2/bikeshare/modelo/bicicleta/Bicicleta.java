@@ -42,28 +42,27 @@ public abstract class Bicicleta implements Serializable {
         throw new BicicletaSemBateriaException();
     }
 
-    /** Valor extra cobrado por minuto de uso. Convencional: zero. */
-    public BigDecimal adicionalPorMinuto(Configuracao config) {
+    /**
+     * Valor extra que o tipo de bicicleta cobra por uma corrida, somado à tarifa do plano.
+     * Convencional: nada.
+     */
+    public BigDecimal calcularAdicional(long minutos, Configuracao config) {
         return BigDecimal.ZERO;
     }
 
     /** Se a bicicleta entra na contagem de "disponíveis" da estação. */
     public boolean estaDisponivel(Configuracao config) {
-        return estado == EstadoBicicleta.DISPONIVEL;
+        return estado.permiteRetirada();
     }
 
     /** @throws BikeshareException se a bicicleta não puder ser retirada agora */
     public void validarRetirada(Configuracao config) throws BikeshareException {
-        if (estado != EstadoBicicleta.DISPONIVEL) {
-            throw new BicicletaIndisponivelException();
-        }
+        estado.validarRetirada();
     }
 
     /** Sai da estação e passa a estar em uso. Só uma bicicleta disponível pode sair. */
     public void retirar() throws BicicletaIndisponivelException {
-        if (estado != EstadoBicicleta.DISPONIVEL) {
-            throw new BicicletaIndisponivelException();
-        }
+        estado.validarRetirada();
         estado = EstadoBicicleta.EM_USO;
         estacao = null;
     }

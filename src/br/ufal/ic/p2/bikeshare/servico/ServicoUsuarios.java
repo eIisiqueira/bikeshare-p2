@@ -103,7 +103,7 @@ public class ServicoUsuarios {
 
     private static BigDecimal mensalidadeInformada(Plano plano, String nomePlano, String mensalidade)
             throws BikeshareException {
-        return nomePlano == null ? null : plano.lerMensalidadeContratada(mensalidade);
+        return nomePlano == null ? null : plano.lerMensalidadeContratada(mensalidade).orElse(null);
     }
 
     /** Recusa um email já usado por outro usuário (sem diferenciar maiúsculas de minúsculas). */

@@ -14,6 +14,7 @@ import br.ufal.ic.p2.bikeshare.excecao.plano.ValorMinutoExcedenteNuloException;
 
 import java.io.Serializable;
 import java.math.BigDecimal;
+import java.util.Optional;
 
 /**
  * Modalidade de tarifação: franquia de minutos grátis por corrida + valor por minuto excedente,
@@ -29,14 +30,31 @@ public class Plano implements Serializable {
     private final String nome;
     private final int franquiaMinutos;
     private final BigDecimal valorMinutoExcedente;
-    /** {@code null} quando o plano não cobra mensalidade (ex.: avulso). */
+    /** {@code null} quando o plano não cobra mensalidade (ex.: avulso); nunca sai daqui como null. */
     private final BigDecimal mensalidadePadrao;
 
     /**
-     * @throws BikeshareException nome vazio, franquia negativa, valor excedente ausente
-     *                            ou negativo, mensalidade negativa
+     * Plano sem mensalidade, como o avulso.
+     *
+     * @throws BikeshareException nome vazio, franquia negativa, valor excedente ausente ou negativo
      */
-    public Plano(String nome, int franquiaMinutos, BigDecimal valorMinutoExcedente, BigDecimal mensalidadePadrao)
+    public static Plano semMensalidade(String nome, int franquiaMinutos, BigDecimal valorMinutoExcedente)
+            throws BikeshareException {
+        return new Plano(nome, franquiaMinutos, valorMinutoExcedente, null);
+    }
+
+    /**
+     * Plano com mensalidade, como o assinante.
+     *
+     * @throws BikeshareException os erros de {@link #semMensalidade}, ou mensalidade ausente ou negativa
+     */
+    public static Plano comMensalidade(String nome, int franquiaMinutos, BigDecimal valorMinutoExcedente,
+                                       BigDecimal mensalidadePadrao) throws BikeshareException {
+        Validador.presente(mensalidadePadrao, MensalidadeNulaException::new);
+        return new Plano(nome, franquiaMinutos, valorMinutoExcedente, mensalidadePadrao);
+    }
+
+    private Plano(String nome, int franquiaMinutos, BigDecimal valorMinutoExcedente, BigDecimal mensalidadePadrao)
             throws BikeshareException {
         this.nome = Validador.obrigatorio(nome, NomePlanoNuloException::new);
         if (franquiaMinutos < 0) {
@@ -66,44 +84,42 @@ public class Plano implements Serializable {
         return mensalidadePadrao != null;
     }
 
-    public BigDecimal getMensalidadePadrao() {
-        return mensalidadePadrao;
+    /** Mensalidade cobrada de quem contrata o plano sem informar outra; vazia se o plano não tem mensalidade. */
+    public Optional<BigDecimal> getMensalidadePadrao() {
+        return Optional.ofNullable(mensalidadePadrao);
     }
 
     /**
-     * Calcula o valor de uma corrida.
+     * Tarifa do plano para uma corrida: só os minutos além da franquia são cobrados.
+     * Adicionais que dependem da bicicleta são calculados pela própria bicicleta.
      *
-     * @param minutos            duração da corrida
-     * @param adicionalPorMinuto adicional do tipo de bicicleta (zero para convencional);
-     *                           é cobrado em todos os minutos, mesmo dentro da franquia
-     * @return (minutos além da franquia × valor excedente) + (minutos × adicional)
+     * @param minutos duração da corrida
+     * @return minutos além da franquia × valor do minuto excedente
      */
-    public BigDecimal calcularValor(long minutos, BigDecimal adicionalPorMinuto) {
+    public BigDecimal calcularTarifa(long minutos) {
         long excedentes = Math.max(0, minutos - franquiaMinutos);
-        BigDecimal tarifa = valorMinutoExcedente.multiply(BigDecimal.valueOf(excedentes));
-        BigDecimal adicional = adicionalPorMinuto.multiply(BigDecimal.valueOf(minutos));
-        return tarifa.add(adicional);
+        return valorMinutoExcedente.multiply(BigDecimal.valueOf(excedentes));
     }
 
     /**
      * Interpreta a mensalidade informada ao contratar este plano.
      *
-     * @return a mensalidade contratada, ou {@code null} se o plano não tem mensalidade
+     * @return a mensalidade contratada; vazia se o plano não tem mensalidade
      * @throws BikeshareException o plano não tem mensalidade e uma foi informada, ou tem e o valor
      *                            está vazio, não é número, tem mais de duas casas ou é negativo
      */
-    public BigDecimal lerMensalidadeContratada(String texto) throws BikeshareException {
+    public Optional<BigDecimal> lerMensalidadeContratada(String texto) throws BikeshareException {
         if (!possuiMensalidade()) {
             if (!Validador.vazio(texto)) {
                 throw new PlanoSemMensalidadeException();
             }
-            return null;
+            return Optional.empty();
         }
         Validador.obrigatorio(texto, MensalidadeNulaException::new);
         BigDecimal valor = Validador.dinheiro(texto, MensalidadeNaoNumericaException::new,
                 MensalidadeComCasasDecimaisDemaisException::new);
         validarMensalidade(valor);
-        return valor;
+        return Optional.of(valor);
     }
 
     /** Verifica se a mensalidade combina com este plano (só existe se o plano cobra mensalidade). */
