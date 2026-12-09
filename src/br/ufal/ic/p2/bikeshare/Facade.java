@@ -186,8 +186,8 @@ public class Facade {
     // US13 - Regras de bloqueio / lancamento manual de penalidade
     // =====================================================================
 
-    public void lancaPenalidade(String usuario, String tipo, String valor, String motivo) {
-        throw new UnsupportedOperationException(AINDA_NAO_IMPLEMENTADO);
+    public void lancaPenalidade(String usuario, String tipo, String valor, String motivo) throws BikeshareException {
+        usuarios.lancarPenalidade(usuario, tipo, valor, motivo);
     }
 
     // =====================================================================

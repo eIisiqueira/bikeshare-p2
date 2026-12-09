@@ -9,6 +9,7 @@ import br.ufal.ic.p2.bikeshare.excecao.usuario.EmailNuloException;
 import br.ufal.ic.p2.bikeshare.excecao.usuario.RemocaoUsuarioComAluguelException;
 import br.ufal.ic.p2.bikeshare.excecao.usuario.UsuarioNaoExisteException;
 import br.ufal.ic.p2.bikeshare.modelo.plano.Plano;
+import br.ufal.ic.p2.bikeshare.modelo.penalidade.TipoPenalidade;
 import br.ufal.ic.p2.bikeshare.modelo.usuario.Usuario;
 import br.ufal.ic.p2.bikeshare.modelo.usuario.UsuarioPessoaFisica;
 import br.ufal.ic.p2.bikeshare.modelo.usuario.UsuarioPessoaJuridica;
@@ -117,6 +118,19 @@ public class ServicoUsuarios {
 
     public String getAtributo(String idUsuario, String atributo) throws BikeshareException {
         return AtributosUsuario.ler(usuarios.buscar(idUsuario), atributo);
+    }
+
+    /**
+     * Lança uma penalidade de dano ou de uso indevido (US13); o usuário fica inadimplente.
+     * Ordem dos erros: usuário, tipo, valor e motivo.
+     */
+    public void lancarPenalidade(String idUsuario, String tipo, String valor, String motivo)
+            throws BikeshareException {
+        executor.executar(() -> {
+            Usuario usuario = usuarios.buscar(idUsuario);
+            TipoPenalidade tipoPenalidade = TipoPenalidade.de(tipo);
+            usuario.receberPenalidade(tipoPenalidade.criar(Validador.valorEmDinheiro(valor), motivo));
+        });
     }
 
     /** Quantidade de corridas do usuário (o resumo padrão do histórico). */

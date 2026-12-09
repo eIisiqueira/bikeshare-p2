@@ -4,7 +4,6 @@ import br.ufal.ic.p2.bikeshare.conversao.Validador;
 import br.ufal.ic.p2.bikeshare.excecao.BikeshareException;
 import br.ufal.ic.p2.bikeshare.excecao.aluguel.AluguelNaoEmAndamentoException;
 import br.ufal.ic.p2.bikeshare.excecao.entrada.NomeNuloException;
-import br.ufal.ic.p2.bikeshare.excecao.entrada.ValorNaoPositivoException;
 import br.ufal.ic.p2.bikeshare.excecao.plano.PlanoInvalidoException;
 import br.ufal.ic.p2.bikeshare.excecao.plano.PlanoSemMensalidadeException;
 import br.ufal.ic.p2.bikeshare.excecao.usuario.EmailInvalidoException;
@@ -20,6 +19,7 @@ import br.ufal.ic.p2.bikeshare.modelo.pagamento.MetodoPagamento;
 import br.ufal.ic.p2.bikeshare.modelo.pagamento.SaldoPreCarregado;
 import br.ufal.ic.p2.bikeshare.modelo.pagamento.SemMetodoPagamento;
 import br.ufal.ic.p2.bikeshare.modelo.pagamento.TipoMetodoPagamento;
+import br.ufal.ic.p2.bikeshare.modelo.penalidade.Penalidade;
 import br.ufal.ic.p2.bikeshare.modelo.plano.Plano;
 
 import java.io.Serializable;
@@ -38,7 +38,7 @@ import java.util.Optional;
  * O usuário nunca fica com dados inválidos: construtor e métodos de alteração validam tudo.
  */
 public abstract class Usuario implements Serializable {
-    private static final long serialVersionUID = 1L;
+    private static final long serialVersionUID = 2L;
     private static final String FORMATO_EMAIL = "[^@\\s]+@[^@\\s]+";
     private static final int TAMANHO_MINIMO_SENHA = 2;
 
@@ -56,7 +56,8 @@ public abstract class Usuario implements Serializable {
      */
     private final SaldoPreCarregado saldoPreCarregado = new SaldoPreCarregado();
     private EstadoUsuario estado = EstadoUsuario.ATIVO;
-    private BigDecimal pendencias = BigDecimal.ZERO;
+    /** Penalidades não quitadas; enquanto houver alguma, o usuário fica inadimplente. */
+    private final ArrayList<Penalidade> penalidades = new ArrayList<>();
     private Aluguel aluguelAtivo;
     private final ArrayList<Aluguel> historico = new ArrayList<>();
 
@@ -107,7 +108,6 @@ public abstract class Usuario implements Serializable {
     public String getEmail() { return email; }
     public String getSenha() { return senha; }
     public EstadoUsuario getEstado() { return estado; }
-    public BigDecimal getPendencias() { return pendencias; }
     public MetodoPagamento getMetodoPagamento() { return metodoPagamento; }
 
     // ---------------------------------------------------------------- alterações (sempre validadas)
@@ -206,13 +206,18 @@ public abstract class Usuario implements Serializable {
         metodoPagamento.cobrar(valor);
     }
 
-    /** Lança uma penalidade não quitada: soma às pendências e torna o usuário inadimplente. */
-    public void aplicarPenalidade(BigDecimal valor) throws ValorNaoPositivoException {
-        if (valor == null || valor.signum() <= 0) {
-            throw new ValorNaoPositivoException();
-        }
-        pendencias = pendencias.add(valor);
+    /**
+     * Registra uma penalidade não quitada (de qualquer tipo) e torna o usuário inadimplente.
+     * Só novas retiradas ficam bloqueadas: uma corrida em andamento ainda pode ser devolvida.
+     */
+    public void receberPenalidade(Penalidade penalidade) {
+        penalidades.add(penalidade);
         estado = EstadoUsuario.INADIMPLENTE;
+    }
+
+    /** Soma das penalidades não quitadas. */
+    public BigDecimal getPendencias() {
+        return penalidades.stream().map(Penalidade::getValor).reduce(BigDecimal.ZERO, BigDecimal::add);
     }
 
     public String getId() { return id; }

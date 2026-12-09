@@ -2,10 +2,7 @@ package br.ufal.ic.p2.bikeshare.modelo.pagamento;
 
 import br.ufal.ic.p2.bikeshare.conversao.Validador;
 import br.ufal.ic.p2.bikeshare.excecao.BikeshareException;
-import br.ufal.ic.p2.bikeshare.excecao.entrada.ValorComCasasDecimaisDemaisException;
-import br.ufal.ic.p2.bikeshare.excecao.entrada.ValorNaoNumericoException;
 import br.ufal.ic.p2.bikeshare.excecao.entrada.ValorNaoPositivoException;
-import br.ufal.ic.p2.bikeshare.excecao.entrada.ValorNuloException;
 import br.ufal.ic.p2.bikeshare.excecao.pagamento.SaldoInsuficienteException;
 
 import java.math.BigDecimal;
@@ -33,9 +30,7 @@ public class SaldoPreCarregado extends MetodoPagamento {
     /** @throws BikeshareException valor vazio, não numérico, com mais de duas casas ou não positivo */
     @Override
     public void recarregar(String texto) throws BikeshareException {
-        Validador.obrigatorio(texto, ValorNuloException::new);
-        BigDecimal valor = Validador.dinheiro(texto, ValorNaoNumericoException::new,
-                ValorComCasasDecimaisDemaisException::new);
+        BigDecimal valor = Validador.valorEmDinheiro(texto);
         if (valor.signum() <= 0) {
             throw new ValorNaoPositivoException();
         }

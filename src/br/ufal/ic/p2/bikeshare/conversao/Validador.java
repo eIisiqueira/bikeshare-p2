@@ -1,6 +1,9 @@
 package br.ufal.ic.p2.bikeshare.conversao;
 
 import br.ufal.ic.p2.bikeshare.excecao.BikeshareException;
+import br.ufal.ic.p2.bikeshare.excecao.entrada.ValorComCasasDecimaisDemaisException;
+import br.ufal.ic.p2.bikeshare.excecao.entrada.ValorNaoNumericoException;
+import br.ufal.ic.p2.bikeshare.excecao.entrada.ValorNuloException;
 
 import java.math.BigDecimal;
 import java.util.function.Supplier;
@@ -74,6 +77,16 @@ public final class Validador {
             throw seCasasDemais.get();
         }
         return numero;
+    }
+
+    /**
+     * Lê o campo {@code valor} de um comando como dinheiro (recarga de saldo, penalidade):
+     * obrigatório, numérico e com no máximo duas casas. Se ele precisa ser positivo, quem
+     * recebe o valor é que confere.
+     */
+    public static BigDecimal valorEmDinheiro(String texto) throws BikeshareException {
+        obrigatorio(texto, ValorNuloException::new);
+        return dinheiro(texto, ValorNaoNumericoException::new, ValorComCasasDecimaisDemaisException::new);
     }
 
     /** Lança o erro informado se o objeto for nulo; senão devolve o próprio objeto. */

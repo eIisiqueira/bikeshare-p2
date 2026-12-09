@@ -13,6 +13,7 @@ import br.ufal.ic.p2.bikeshare.excecao.usuario.UsuarioNaoExisteException;
 import br.ufal.ic.p2.bikeshare.modelo.bicicleta.Bicicleta;
 import br.ufal.ic.p2.bikeshare.modelo.bicicleta.EstadoBicicleta;
 import br.ufal.ic.p2.bikeshare.modelo.estacao.Estacao;
+import br.ufal.ic.p2.bikeshare.modelo.penalidade.PenalidadeAtraso;
 import br.ufal.ic.p2.bikeshare.modelo.usuario.Usuario;
 
 import java.io.Serializable;
@@ -64,7 +65,7 @@ public class Aluguel implements Serializable {
         validarDevolucao(destino, dataFim);
         long minutos = Duration.between(inicio, dataFim).toMinutes();
         if (minutos > config.getTempoMaximoMinutos()) {
-            usuario.aplicarPenalidade(config.getPenalidadeAtraso());
+            usuario.receberPenalidade(new PenalidadeAtraso(config.getPenalidadeAtraso()));
             encerrar(destino, dataFim, EstadoAluguel.EXPIRADO, EstadoBicicleta.EM_MANUTENCAO, BigDecimal.ZERO);
         } else if (destino == estacaoOrigem && minutos <= config.getCarenciaMinutos()) {
             encerrar(destino, dataFim, EstadoAluguel.CANCELADO, EstadoBicicleta.DISPONIVEL, BigDecimal.ZERO);
