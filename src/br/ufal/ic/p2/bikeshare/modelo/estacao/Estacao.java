@@ -108,6 +108,18 @@ public class Estacao implements Serializable {
         bicicletas.remove(bicicleta);
     }
 
+    /**
+     * Tira a bicicleta do sistema a partir desta estação. Só sai quem está aqui e disponível:
+     * uma bicicleta em manutenção precisa ter a manutenção concluída antes.
+     *
+     * @throws BikeshareException se a bicicleta não está nesta estação ou não está disponível
+     */
+    public void remover(Bicicleta bicicleta) throws BikeshareException {
+        validarPossui(bicicleta);
+        bicicleta.validarRemocao();
+        bicicletas.remove(bicicleta);
+    }
+
     public String getId() { return id; }
     public String getNome() { return nome; }
     public String getEndereco() { return endereco; }

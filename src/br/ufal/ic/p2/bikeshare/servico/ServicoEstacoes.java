@@ -61,9 +61,19 @@ public class ServicoEstacoes {
         executor.executar(() -> {
             Estacao estacao = estacoes.buscar(idEstacao);
             Bicicleta bicicleta = bicicletas.buscar(idBicicleta);
-            estacao.liberar(bicicleta);
+            estacao.remover(bicicleta);
             bicicletas.remover(bicicleta);
         });
+    }
+
+    /** Registra um defeito na bicicleta, que vai para manutenção (US14). */
+    public void lancarDefeito(String idBicicleta, String descricao) throws BikeshareException {
+        executor.executar(() -> bicicletas.buscar(idBicicleta).lancarDefeito(descricao));
+    }
+
+    /** Conclui a manutenção da bicicleta, que volta a ficar disponível (US14). */
+    public void concluirManutencao(String idBicicleta) throws BikeshareException {
+        executor.executar(() -> bicicletas.buscar(idBicicleta).concluirManutencao());
     }
 
     public String getAtributoBicicleta(String idBicicleta, String atributo) throws BikeshareException {

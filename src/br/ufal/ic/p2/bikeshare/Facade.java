@@ -194,12 +194,12 @@ public class Facade {
     // US14 - Lancamento e conclusao de manutencao
     // =====================================================================
 
-    public void lancaDefeito(String bicicleta, String descricao) {
-        throw new UnsupportedOperationException(AINDA_NAO_IMPLEMENTADO);
+    public void lancaDefeito(String bicicleta, String descricao) throws BikeshareException {
+        estacoes.lancarDefeito(bicicleta, descricao);
     }
 
-    public void concluiManutencao(String bicicleta) {
-        throw new UnsupportedOperationException(AINDA_NAO_IMPLEMENTADO);
+    public void concluiManutencao(String bicicleta) throws BikeshareException {
+        estacoes.concluirManutencao(bicicleta);
     }
 
     // =====================================================================
