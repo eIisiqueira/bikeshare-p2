@@ -37,5 +37,4 @@ public abstract class Penalidade implements Serializable {
     public abstract String getTipo();
 
     public BigDecimal getValor() { return valor; }
-    public String getMotivo() { return motivo; }
 }

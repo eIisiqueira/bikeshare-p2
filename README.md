@@ -46,9 +46,6 @@ Está fora do escopo: qualquer interface gráfica ou web, integração com um ga
 
 ---
 
-
----
-
 ## Como compilar e rodar os testes
 
 Requisitos: Java 17 ou superior. Todos os comandos são executados na **raiz do repositório**.
@@ -57,11 +54,11 @@ Requisitos: Java 17 ou superior. Todos os comandos são executados na **raiz do 
 # compilar
 javac -encoding UTF-8 -cp lib/easyaccept.jar -d out $(find src -name "*.java")
 
-# rodar os testes das US já entregues (hoje US1 a US9, inclusive os de persistência usX_1)
+# rodar todos os testes de aceitação (US1 a US16, inclusive os de persistência usX_1)
 java -cp out:lib/easyaccept.jar Main          # no Windows, use ; no lugar de :
 
-# rodar até outra US (ex.: todas, da US1 à US16)
-java -cp out:lib/easyaccept.jar Main 16
+# rodar só até uma US (ex.: as do milestone 1, US1 a US9)
+java -cp out:lib/easyaccept.jar Main 9
 
 # rodar um teste específico
 java -cp out:lib/easyaccept.jar easyaccept.EasyAccept br.ufal.ic.p2.bikeshare.Facade tests/us1.txt
@@ -98,11 +95,20 @@ mensalidade que cada usuário já contratou não muda).
 | Pacote | Responsabilidade |
 |---|---|
 | `Facade` | Ponto de entrada dos testes; só repassa cada chamada ao serviço do assunto |
-| `sistema` | `Bikeshare` (monta o sistema, recarrega o estado, zera e encerra) e `ExecutorDeComandos` (executa cada alteração de forma atômica: se falhar, o estado volta ao anterior) |
+| `sistema` | `Bikeshare` (monta o sistema, recarrega o estado, zera e encerra), `HistoricoDeComandos` (desfazer/refazer) e `ExecutorDeComandos` (executa cada alteração de forma atômica: se falhar, o estado volta ao anterior) |
 | `repositorio` | Um repositório por entidade (guarda, encontra e gera os ids), o `EstadoSistema` que reúne todos e a `Persistencia` (salvar, carregar e copiar o estado com `Serializable`) |
-| `servico` | Casos de uso por assunto: usuários, estações/bicicletas, aluguéis |
+| `servico` | Casos de uso por assunto: usuários, estações/bicicletas, aluguéis e planos |
 | `servico.atributo` | Tabelas que ligam o nome de cada atributo dos comandos à leitura e formatação do valor |
-| `modelo.*` | Entidades e regras: usuário, pagamento, plano, estação, bicicleta, aluguel |
+| `modelo.*` | Entidades e regras: usuário, pagamento, plano, penalidade, estação, bicicleta, aluguel |
 | `configuracao` | Parâmetros de tarifação e limites |
 | `conversao` | Leitura e escrita de datas, números e valores monetários |
 | `excecao.*` | Uma exceção por erro, organizadas por assunto, todas herdando de `BikeshareException` |
+
+## Padrões de projeto
+
+| Padrão | Onde | Para quê |
+|---|---|---|
+| Facade | `Facade` | Um único ponto de entrada para os testes; a lógica fica nos serviços e no modelo |
+| State | `EstadoAluguel`, `EstadoBicicleta`, `EstadoUsuario` | Cada estado decide o que é permitido nele (devolver, retirar, lançar defeito, concluir manutenção, alugar) e para qual estado se vai |
+| Memento | `ExecutorDeComandos`, `HistoricoDeComandos` | Uma cópia do estado antes de cada comando permite desfazer um comando que falhou e também o desfazer/refazer da US16 |
+| Herança e polimorfismo | `Usuario`, `Bicicleta`, `MetodoPagamento`, `Penalidade` | Cada subclasse muda só o que é dela (documento, bateria e adicional, forma de cobrar, tipo de penalidade) |

@@ -122,6 +122,4 @@ public class Estacao implements Serializable {
 
     public String getId() { return id; }
     public String getNome() { return nome; }
-    public String getEndereco() { return endereco; }
-    public int getCapacidade() { return capacidade; }
 }

@@ -19,8 +19,8 @@ import java.util.stream.Stream;
 public class Main {
     private static final String FACADE = "br.ufal.ic.p2.bikeshare.Facade";
     private static final Path PASTA_TESTES = Path.of("tests");
-    /** Última US do milestone atual (milestone 1: US1 a US9). */
-    private static final int ULTIMA_US_PADRAO = 9;
+    /** Última US do milestone atual (milestone 2: todas, US1 a US16). */
+    private static final int ULTIMA_US_PADRAO = 16;
     /** Nome dos scripts: {@code usN.txt} ou, para os testes de persistência, {@code usN_1.txt}. */
     private static final Pattern NOME_TESTE = Pattern.compile("us(\\d+)(_\\d+)?\\.txt");
     private static final int NAO_E_TESTE = -1;
